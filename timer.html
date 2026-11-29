@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="neon-focus">
+<html lang="en" data-theme="neon-focus" data-view-mode="ambient" data-session-type="focus">
 
 <head>
     <meta charset="UTF-8">
@@ -9,21 +9,33 @@
     <script>
         (function () {
             var theme = 'neon-focus';
+            var viewMode = 'ambient';
+            var sessionType = 'focus';
             try {
-                var stored = localStorage.getItem('vitreous-theme');
-                if (stored === 'neon-focus' || stored === 'millennial-lilac') {
-                    theme = stored;
+                var storedTheme = localStorage.getItem('vitreous-theme');
+                if (storedTheme === 'neon-focus' || storedTheme === 'millennial-lilac') {
+                    theme = storedTheme;
+                }
+                var storedView = localStorage.getItem('vitreous-view-mode');
+                if (storedView === 'ambient' || storedView === 'precision') {
+                    viewMode = storedView;
+                }
+                var storedSession = localStorage.getItem('vitreous-session-type');
+                if (storedSession === 'focus' || storedSession === 'rest') {
+                    sessionType = storedSession;
                 }
             } catch (e) {}
             var isLight = theme === 'millennial-lilac';
             document.documentElement.dataset.theme = theme;
+            document.documentElement.dataset.viewMode = viewMode;
+            document.documentElement.dataset.sessionType = sessionType;
             var csMeta = document.querySelector('meta[name="color-scheme"]');
             if (csMeta) csMeta.content = isLight ? 'light' : 'dark';
             var tcMeta = document.querySelector('meta[name="theme-color"]');
             if (tcMeta) tcMeta.content = isLight ? '#f3effa' : '#121216';
         })();
     </script>
-    <meta name="description" content="A beautiful Glassmorphism Timer App with Neon Focus and Lilac Calm themes and session history.">
+    <meta name="description" content="A Calm Technology Glassmorphism Focus &amp; Rest Timer with ambient progress cues, on-demand precision, Neon Focus and Lilac Calm themes, and session history.">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Glass Timer">
@@ -62,14 +74,6 @@
           --color-accent-text: var(--accent-text);
           --color-accent-secondary: var(--accent-secondary);
           --color-saved: var(--status-saved);
-          --animate-blob: blob 7s infinite;
-        }
-
-        @keyframes blob {
-          0% { transform: translate(0px, 0px) scale(1); }
-          33% { transform: translate(30px, -50px) scale(1.1); }
-          66% { transform: translate(-20px, 20px) scale(0.9); }
-          100% { transform: translate(0px, 0px) scale(1); }
         }
     </style>
     <script>
@@ -150,6 +154,27 @@
         })();
     </script>
     <style>
+        /* Typed custom property for smooth native browser interpolation (0 -> 1) */
+        @property --ambient-progress {
+            syntax: "<number>";
+            inherits: true;
+            initial-value: 0;
+        }
+
+        /* Progressive color interpolation tokens */
+        :root {
+            --in-oklab: ;
+            --in-oklch: ;
+            --ambient-progress: 0;
+        }
+
+        @supports (background: linear-gradient(in oklab, white, black)) {
+            :root {
+                --in-oklab: in oklab;
+                --in-oklch: in oklch;
+            }
+        }
+
         /* Theme 1: Digital Neon — Focus Mode (default) */
         :root,
         [data-theme="neon-focus"] {
@@ -157,34 +182,56 @@
             --bg-canvas: #121216;
             --bg-mesh-1: rgba(124, 58, 237, 0.22);
             --bg-mesh-2: rgba(34, 211, 238, 0.12);
-            --glass-surface: rgba(30, 30, 38, 0.65);
-            --glass-border: rgba(167, 139, 250, 0.25);
+            --glass-surface: rgba(30, 30, 38, 0.72);
+            --glass-border: rgba(167, 139, 250, 0.26);
             --glass-shadow: 0 12px 36px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
             --text-primary: #f5f3ff;
-            --text-muted: #a1a1aa;
+            --text-muted: #acacb8;
             --accent-primary: #8b5cf6;
             --accent-hover: #7c3aed;
             --accent-fill: #7c3aed;
             --accent-fill-hover: #6d28d9;
-            --accent-text: #a78bfa;
-            --accent-secondary: #ea580c;
-            --accent-secondary-border: rgba(234, 88, 12, 0.55);
-            --accent-secondary-bg-hover: rgba(234, 88, 12, 0.14);
+            --accent-text: #c4b5fd;
+            --accent-secondary: #f97316;
+            --accent-secondary-border: rgba(249, 115, 22, 0.55);
+            --accent-secondary-bg-hover: rgba(249, 115, 22, 0.14);
+            --rest-accent: #5eead4;
+            --rest-fill: #0f766e;
+            --rest-fill-hover: #115e59;
+            --rest-badge-bg: rgba(94, 234, 212, 0.14);
+            --rest-badge-border: rgba(94, 234, 212, 0.34);
             --status-saved: #c084fc;
             --status-saved-bg: rgba(192, 132, 252, 0.14);
-            --row-surface: rgba(255, 255, 255, 0.045);
-            --row-surface-hover: rgba(139, 92, 246, 0.12);
+            --row-surface: rgba(255, 255, 255, 0.05);
+            --row-surface-hover: rgba(139, 92, 246, 0.14);
             --divider: rgba(167, 139, 250, 0.18);
-            --pill-track: rgba(18, 18, 22, 0.65);
+            --pill-track: rgba(18, 18, 22, 0.68);
             --accent-contrast-text: #ffffff;
             --active-glow: rgba(139, 92, 246, 0.28);
-            --pause-surface: rgba(139, 92, 246, 0.2);
-            --pause-surface-hover: rgba(139, 92, 246, 0.3);
-            --badge-surface: rgba(139, 92, 246, 0.16);
-            --badge-border: rgba(167, 139, 250, 0.32);
+            --pause-surface: rgba(139, 92, 246, 0.22);
+            --pause-surface-hover: rgba(139, 92, 246, 0.32);
+            --badge-surface: rgba(139, 92, 246, 0.18);
+            --badge-border: rgba(167, 139, 250, 0.34);
             --scrollbar-thumb: rgba(167, 139, 250, 0.62);
             --scrollbar-track: rgba(255, 255, 255, 0.05);
             --focus-ring: #c4b5fd;
+            --horizon-track: rgba(255, 255, 255, 0.09);
+            --stall-bg: rgba(234, 88, 12, 0.16);
+            --stall-border: #fb923c;
+            --stall-text: #ffedd5;
+            --ambient-hue: calc(278 - (var(--ambient-progress) * 203));
+            --ambient-ring-color: rgba(167, 139, 250, 0.8);
+            --ambient-complete-ring: rgba(245, 158, 11, 0.88);
+            --horizon-fill: #a78bfa;
+        }
+
+        [data-theme="neon-focus"][data-session-type="rest"] {
+            --bg-mesh-1: rgba(45, 212, 191, 0.18);
+            --bg-mesh-2: rgba(139, 92, 246, 0.16);
+            --ambient-hue: calc(164 + (var(--ambient-progress) * 114));
+            --ambient-ring-color: rgba(94, 234, 212, 0.78);
+            --ambient-complete-ring: rgba(196, 181, 253, 0.88);
+            --horizon-fill: #5eead4;
         }
 
         /* Theme 2: Millennial Lilac — Calm / Reset Mode */
@@ -193,34 +240,84 @@
             --bg-canvas: #f3effa;
             --bg-mesh-1: rgba(196, 181, 253, 0.45);
             --bg-mesh-2: rgba(154, 107, 94, 0.18);
-            --glass-surface: rgba(255, 255, 255, 0.58);
-            --glass-border: rgba(107, 33, 168, 0.18);
+            --glass-surface: rgba(255, 255, 255, 0.66);
+            --glass-border: rgba(107, 33, 168, 0.22);
             --glass-shadow: 0 12px 32px 0 rgba(76, 29, 149, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.72);
             --text-primary: #2e1065;
-            --text-muted: #6b5b7b;
+            --text-muted: #5b4c6c;
             --accent-primary: #7e22ce;
             --accent-hover: #6b21a8;
             --accent-fill: #7e22ce;
             --accent-fill-hover: #6b21a8;
-            --accent-text: #7e22ce;
-            --accent-secondary: #8c5a4f;
-            --accent-secondary-border: rgba(140, 90, 79, 0.55);
-            --accent-secondary-bg-hover: rgba(140, 90, 79, 0.12);
+            --accent-text: #6b21a8;
+            --accent-secondary: #8c4a3e;
+            --accent-secondary-border: rgba(140, 74, 62, 0.55);
+            --accent-secondary-bg-hover: rgba(140, 74, 62, 0.12);
+            --rest-accent: #0f766e;
+            --rest-fill: #0f766e;
+            --rest-fill-hover: #115e59;
+            --rest-badge-bg: rgba(15, 118, 110, 0.12);
+            --rest-badge-border: rgba(15, 118, 110, 0.34);
             --status-saved: #7e22ce;
             --status-saved-bg: rgba(126, 34, 206, 0.12);
-            --row-surface: rgba(255, 255, 255, 0.55);
-            --row-surface-hover: rgba(255, 255, 255, 0.82);
-            --divider: rgba(107, 33, 168, 0.14);
+            --row-surface: rgba(255, 255, 255, 0.62);
+            --row-surface-hover: rgba(255, 255, 255, 0.86);
+            --divider: rgba(107, 33, 168, 0.16);
             --pill-track: rgba(107, 33, 168, 0.08);
             --accent-contrast-text: #ffffff;
             --active-glow: rgba(126, 34, 206, 0.20);
-            --pause-surface: rgba(126, 34, 206, 0.12);
-            --pause-surface-hover: rgba(126, 34, 206, 0.2);
+            --pause-surface: rgba(126, 34, 206, 0.14);
+            --pause-surface-hover: rgba(126, 34, 206, 0.22);
             --badge-surface: rgba(126, 34, 206, 0.1);
-            --badge-border: rgba(126, 34, 206, 0.26);
+            --badge-border: rgba(126, 34, 206, 0.28);
             --scrollbar-thumb: rgba(126, 34, 206, 0.62);
             --scrollbar-track: rgba(107, 33, 168, 0.06);
             --focus-ring: #6b21a8;
+            --horizon-track: rgba(107, 33, 168, 0.12);
+            --stall-bg: rgba(194, 65, 12, 0.12);
+            --stall-border: #c2410c;
+            --stall-text: #7c2d12;
+            --ambient-hue: calc(294 - (var(--ambient-progress) * 219));
+            --ambient-ring-color: rgba(126, 34, 206, 0.72);
+            --ambient-complete-ring: rgba(180, 83, 9, 0.82);
+            --horizon-fill: #7e22ce;
+        }
+
+        [data-theme="millennial-lilac"][data-session-type="rest"] {
+            --bg-mesh-1: rgba(153, 246, 228, 0.42);
+            --bg-mesh-2: rgba(196, 181, 253, 0.36);
+            --ambient-hue: calc(162 + (var(--ambient-progress) * 130));
+            --ambient-ring-color: rgba(15, 118, 110, 0.72);
+            --ambient-complete-ring: rgba(126, 34, 206, 0.78);
+            --horizon-fill: #0f766e;
+        }
+
+        /* Perceptually uniform oklch() overrides with bounded chroma (>= 0.03 to avoid Chromium powerless-hue bug) */
+        @supports (color: oklch(0.5 0.1 250)) {
+            :root,
+            [data-theme="neon-focus"] {
+                --ambient-ring-color: oklch(0.70 0.13 var(--ambient-hue) / 0.85);
+                --ambient-complete-ring: oklch(0.76 0.13 75 / 0.90);
+                --horizon-fill: oklch(0.74 0.14 var(--ambient-hue));
+            }
+
+            [data-theme="neon-focus"][data-session-type="rest"] {
+                --ambient-ring-color: oklch(0.72 0.11 var(--ambient-hue) / 0.84);
+                --ambient-complete-ring: oklch(0.74 0.11 278 / 0.88);
+                --horizon-fill: oklch(0.75 0.12 var(--ambient-hue));
+            }
+
+            [data-theme="millennial-lilac"] {
+                --ambient-ring-color: oklch(0.56 0.14 var(--ambient-hue) / 0.80);
+                --ambient-complete-ring: oklch(0.62 0.14 75 / 0.88);
+                --horizon-fill: oklch(0.52 0.15 var(--ambient-hue));
+            }
+
+            [data-theme="millennial-lilac"][data-session-type="rest"] {
+                --ambient-ring-color: oklch(0.56 0.12 var(--ambient-hue) / 0.78);
+                --ambient-complete-ring: oklch(0.56 0.13 292 / 0.84);
+                --horizon-fill: oklch(0.52 0.13 var(--ambient-hue));
+            }
         }
 
         body {
@@ -230,7 +327,6 @@
                 radial-gradient(circle at 14% 88%, var(--bg-mesh-2) 0%, transparent 52%);
             color: var(--text-primary);
             min-height: 100vh;
-            /* Mobile browser dynamic view height support */
             min-height: 100dvh;
             padding-top: max(1rem, env(safe-area-inset-top, 1rem));
             padding-bottom: max(1rem, env(safe-area-inset-bottom, 1rem));
@@ -250,35 +346,113 @@
             -webkit-backdrop-filter: blur(14px);
             border: 1px solid var(--glass-border);
             box-shadow: var(--glass-shadow);
-            transition: background-color 240ms ease, border-color 240ms ease, box-shadow 300ms ease;
+            transition: background-color 240ms ease, border-color 240ms ease;
         }
 
-        /* Active timer card purple radial glow */
+        /* Ambient glass surface drift on #timer-card (backdrop-filter remains strictly static) */
+        #timer-card {
+            isolation: isolate;
+        }
+
+        @supports (color: oklch(0.5 0.1 250)) {
+            [data-theme="neon-focus"] #timer-card {
+                background-image: linear-gradient(
+                    150deg var(--in-oklab),
+                    oklch(0.22 0.048 var(--ambient-hue) / 0.82),
+                    oklch(0.25 0.055 calc(var(--ambient-hue) - 16) / 0.74)
+                );
+            }
+
+            [data-theme="neon-focus"][data-session-type="rest"] #timer-card {
+                background-image: linear-gradient(
+                    150deg var(--in-oklab),
+                    oklch(0.21 0.042 var(--ambient-hue) / 0.82),
+                    oklch(0.24 0.048 calc(var(--ambient-hue) + 16) / 0.74)
+                );
+            }
+
+            [data-theme="millennial-lilac"] #timer-card {
+                background-image: linear-gradient(
+                    150deg var(--in-oklab),
+                    oklch(0.955 0.038 var(--ambient-hue) / 0.78),
+                    oklch(0.97 0.045 calc(var(--ambient-hue) - 16) / 0.70)
+                );
+            }
+
+            [data-theme="millennial-lilac"][data-session-type="rest"] #timer-card {
+                background-image: linear-gradient(
+                    150deg var(--in-oklab),
+                    oklch(0.955 0.034 var(--ambient-hue) / 0.78),
+                    oklch(0.97 0.040 calc(var(--ambient-hue) + 16) / 0.70)
+                );
+            }
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            #timer-card {
+                transition: --ambient-progress 1.2s ease-out, background-color 240ms ease, border-color 240ms ease;
+            }
+        }
+
+        /* Compositor-only breathing perimeter border (5s resting respiratory cadence = 12 cycles/min) */
         #timer-card::before {
             content: '';
             position: absolute;
-            inset: -1px;
+            inset: 0;
             border-radius: inherit;
-            background: radial-gradient(circle at 50% 42%, var(--active-glow) 0%, transparent 70%);
+            border: 2px solid var(--ambient-ring-color);
             opacity: 0;
             pointer-events: none;
-            transition: opacity 320ms ease;
-            z-index: 0;
+            z-index: 20;
+            will-change: opacity;
+            transition: opacity 320ms ease, border-color 320ms ease;
         }
 
-        #timer-card[data-running="true"] {
-            border-color: var(--accent-primary);
-            box-shadow:
-                var(--glass-shadow),
-                0 0 0 1px var(--active-glow),
-                0 0 36px 2px var(--active-glow);
+        #timer-card[data-ambient-state="idle"]::before {
+            opacity: 0;
+            animation: none;
         }
 
-        #timer-card[data-running="true"]::before {
+        #timer-card[data-ambient-state="active"]::before {
+            opacity: 0.78;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            #timer-card[data-ambient-state="active"]::before {
+                animation: calm-breath 5s ease-in-out infinite;
+            }
+        }
+
+        #timer-card[data-ambient-state="paused"]::before {
+            animation: none;
+            opacity: 0.45;
+        }
+
+        #timer-card[data-ambient-state="complete"]::before {
+            animation: none;
+            opacity: 0.88;
+            border-color: var(--ambient-complete-ring);
+        }
+
+        #timer-card[data-ambient-state="stalled"]::before {
+            animation: none;
             opacity: 1;
+            border-style: dashed;
+            border-color: #ea580c;
         }
 
-        /* Decorative ambient mesh blobs inside the timer card */
+        @supports (color: oklch(0.5 0.1 250)) {
+            #timer-card[data-ambient-state="stalled"]::before {
+                border-color: oklch(0.66 0.19 45);
+            }
+        }
+
+        @keyframes calm-breath {
+            0%, 100% { opacity: 0.28; }
+            50% { opacity: 0.84; }
+        }
+
+        /* Static atmospheric mesh circles (single peripheral channel — no competing drift animation) */
         .mesh-blob-primary {
             background: var(--bg-mesh-1);
         }
@@ -287,43 +461,227 @@
             background: var(--bg-mesh-2);
         }
 
-        /* Hardware acceleration for smooth animations */
-        .animate-blob {
-            will-change: transform;
+        /* Edge-hugging native <progress> horizon hairline */
+        #session-progress {
+            position: absolute;
+            inset-inline: 0;
+            inset-block-end: 0;
+            inline-size: 100%;
+            block-size: 3px;
+            z-index: 15;
+            appearance: none;
+            border: 0 solid;
+            overflow: clip;
+            background: var(--horizon-track);
+            pointer-events: none;
         }
 
-        /* Offset the second blob so the two animate out of sync */
-        .animation-delay-2000 {
-            animation-delay: 2s;
+        #session-progress::-webkit-progress-bar {
+            background: transparent;
         }
 
-        /* HUD-style tabular timer display */
-        #timer-display {
+        #session-progress::-webkit-progress-value {
+            background: var(--horizon-fill);
+        }
+
+        #session-progress::-moz-progress-bar {
+            background: var(--horizon-fill);
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            #session-progress::-webkit-progress-value {
+                transition: inline-size 1.0s ease-out, background-color 300ms ease;
+            }
+        }
+
+        /* Zero-FOUC view-mode switching via <html data-view-mode> */
+        [data-view-mode="ambient"] #precision-stage {
+            display: none;
+        }
+
+        [data-view-mode="precision"] #ambient-stage {
+            display: none;
+        }
+
+        /* HUD-style tabular timer displays */
+        #timer-display,
+        #timer-display-ambient {
             font-variant-numeric: tabular-nums;
+        }
+
+        #timer-display {
             text-shadow: 0 4px 20px var(--active-glow);
         }
 
-        /* Header theme preset switcher */
-        .theme-switcher {
+        /* Pill switchers & compact toggles */
+        .pill-group {
             background: var(--pill-track);
             border: 1px solid var(--glass-border);
             padding: 3px;
         }
 
-        .theme-option {
+        .pill-option {
             color: var(--text-muted);
-            min-height: 28px;
-            transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+            min-block-size: 28px;
+            transition: background-color 180ms ease, color 180ms ease;
         }
 
-        .theme-option:hover:not([aria-pressed="true"]) {
+        .pill-option:hover:not([aria-pressed="true"]) {
             color: var(--text-primary);
         }
 
-        .theme-option[aria-pressed="true"] {
+        .pill-option[aria-pressed="true"] {
             background: var(--accent-fill);
             color: var(--accent-contrast-text);
             box-shadow: 0 2px 10px -2px var(--active-glow);
+        }
+
+        .pill-option[data-session-option="rest"][aria-pressed="true"] {
+            background: var(--rest-fill);
+            color: #ffffff;
+        }
+
+        .preset-pill {
+            background: var(--row-surface);
+            color: var(--text-muted);
+            border: 1px solid var(--glass-border);
+            min-block-size: 28px;
+            transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+        }
+
+        .preset-pill:hover:not([aria-pressed="true"]) {
+            color: var(--text-primary);
+            background: var(--row-surface-hover);
+        }
+
+        .preset-pill[aria-pressed="true"] {
+            background: var(--badge-surface);
+            color: var(--text-primary);
+            border-color: var(--accent-primary);
+        }
+
+        [data-session-type="rest"] .preset-pill[aria-pressed="true"] {
+            background: var(--rest-badge-bg);
+            border-color: var(--rest-accent);
+        }
+
+        .chime-toggle {
+            background: var(--row-surface);
+            color: var(--text-muted);
+            border: 1px solid var(--glass-border);
+            min-block-size: 28px;
+            transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+        }
+
+        .chime-toggle:hover {
+            color: var(--text-primary);
+            background: var(--row-surface-hover);
+        }
+
+        .chime-toggle[aria-pressed="true"] {
+            background: var(--badge-surface);
+            color: var(--text-primary);
+            border-color: var(--accent-primary);
+        }
+
+        /* Ambient stage badge & on-demand disclosure */
+        .ambient-badge {
+            background: var(--badge-surface);
+            border: 1px solid var(--badge-border);
+            color: var(--accent-text);
+        }
+
+        [data-session-type="rest"] .ambient-badge {
+            background: var(--rest-badge-bg);
+            border-color: var(--rest-badge-border);
+            color: var(--rest-accent);
+        }
+
+        #timer-card[data-ambient-state="stalled"] .ambient-badge {
+            background: var(--stall-bg);
+            border-color: var(--stall-border);
+            color: var(--stall-text);
+        }
+
+        .ambient-dot {
+            inline-size: 0.45rem;
+            block-size: 0.45rem;
+            border-radius: 9999px;
+            background-color: currentColor;
+        }
+
+        /* Native <details> precision disclosure */
+        #precision-disclosure {
+            background: var(--row-surface);
+            border: 1px solid var(--glass-border);
+        }
+
+        #precision-disclosure > summary {
+            list-style: none;
+            cursor: pointer;
+            user-select: none;
+            min-block-size: 36px;
+        }
+
+        #precision-disclosure > summary::-webkit-details-marker {
+            display: none;
+        }
+
+        #precision-disclosure .disclosure-chevron {
+            transition: transform 180ms ease;
+        }
+
+        #precision-disclosure[open] .disclosure-chevron {
+            transform: rotate(90deg);
+        }
+
+        /* Subtle hover/focus peek chip while closed (no layout shift, no focus hijack) */
+        .peek-chip {
+            opacity: 0;
+            transition: opacity 150ms ease;
+        }
+
+        #precision-disclosure:not([open]) > summary:is(:hover, :focus-visible) .peek-chip {
+            opacity: 1;
+        }
+
+        #precision-disclosure[open] .peek-chip {
+            display: none;
+        }
+
+        .kbd-hint {
+            background: var(--pill-track);
+            border: 1px solid var(--glass-border);
+            color: var(--text-muted);
+        }
+
+        /* Stall / Recovery Alert Banner */
+        #stall-banner {
+            background: var(--stall-bg);
+            border: 1px dashed var(--stall-border);
+            color: var(--stall-text);
+        }
+
+        /* Contextual completion transition button */
+        .btn-transition {
+            background: var(--rest-badge-bg);
+            color: var(--rest-accent);
+            border: 1px solid var(--rest-badge-border);
+            transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+        }
+
+        .btn-transition:hover {
+            border-color: var(--rest-accent);
+        }
+
+        [data-session-type="rest"] .btn-transition {
+            background: var(--badge-surface);
+            color: var(--accent-text);
+            border-color: var(--badge-border);
+        }
+
+        [data-session-type="rest"] .btn-transition:hover {
+            border-color: var(--accent-primary);
         }
 
         /* Primary CTA: [START] / [PAUSE] */
@@ -332,36 +690,48 @@
             color: var(--accent-contrast-text);
             border: 1px solid var(--accent-primary);
             box-shadow: 0 6px 20px -4px var(--active-glow);
+            transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
         }
 
         .btn-primary:hover {
             background: var(--accent-fill-hover);
-            box-shadow: 0 10px 26px -4px var(--active-glow);
+        }
+
+        [data-session-type="rest"] .btn-primary:not([data-state="running"]) {
+            background: linear-gradient(180deg, var(--rest-fill) 0%, var(--rest-fill-hover) 100%);
+            border-color: var(--rest-accent);
+        }
+
+        [data-session-type="rest"] .btn-primary:not([data-state="running"]):hover {
+            background: var(--rest-fill-hover);
         }
 
         .btn-primary[data-state="running"] {
             background: var(--pause-surface);
             color: var(--text-primary);
             border: 1.5px solid var(--accent-primary);
-            box-shadow: 0 0 0 1px var(--active-glow), 0 6px 20px -6px var(--active-glow);
+            box-shadow: 0 0 0 1px var(--active-glow);
+        }
+
+        [data-session-type="rest"] .btn-primary[data-state="running"] {
+            background: var(--rest-badge-bg);
+            border-color: var(--rest-accent);
         }
 
         .btn-primary[data-state="running"]:hover {
             background: var(--pause-surface-hover);
         }
 
+        /* Steady status dot — no competing 1.4s pulse animation */
         .running-dot {
-            width: 0.5rem;
-            height: 0.5rem;
+            inline-size: 0.5rem;
+            block-size: 0.5rem;
             border-radius: 9999px;
             background-color: var(--accent-primary);
-            box-shadow: 0 0 8px var(--accent-primary);
-            animation: pulse-dot 1.4s ease-in-out infinite;
         }
 
-        @keyframes pulse-dot {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.45; transform: scale(0.8); }
+        [data-session-type="rest"] .running-dot {
+            background-color: var(--rest-accent);
         }
 
         /* Secondary Ghost CTA: [RESET] */
@@ -369,6 +739,7 @@
             background: transparent;
             color: var(--accent-secondary);
             border: 1px solid var(--accent-secondary-border);
+            transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
         }
 
         @supports (color: color-mix(in oklab, red, blue)) {
@@ -387,6 +758,7 @@
             background: var(--row-surface);
             color: var(--text-primary);
             border: 1px solid var(--glass-border);
+            transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
         }
 
         .btn-save:hover:not(:disabled) {
@@ -401,6 +773,46 @@
             border-color: var(--status-saved);
             box-shadow: 0 0 18px -4px var(--status-saved);
             opacity: 1;
+        }
+
+        /* Spatial micro-motion opted-in strictly under prefers-reduced-motion: no-preference */
+        @media (prefers-reduced-motion: no-preference) {
+            .btn-motion {
+                transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+            }
+
+            .btn-motion:hover:not(:disabled) {
+                transform: scale(1.03);
+            }
+
+            .btn-motion:active:not(:disabled) {
+                transform: scale(0.97);
+            }
+
+            #toast {
+                transition: opacity 240ms ease, transform 240ms ease;
+            }
+
+            #toast.toast-hidden {
+                transform: translate(-50%, 1.75rem);
+            }
+        }
+
+        #toast {
+            transform: translateX(-50%);
+            transition: opacity 220ms ease;
+        }
+
+        #toast.toast-hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Custom target input */
+        .custom-target-input {
+            background: var(--pill-track);
+            color: var(--text-primary);
+            border: 1px solid var(--glass-border);
         }
 
         /* History divider, counter pill & frosted rows */
@@ -421,16 +833,49 @@
             transition: background-color 180ms ease, border-color 180ms ease;
         }
 
+        .session-row[data-row-session="rest"] {
+            border-left-color: var(--rest-accent);
+        }
+
         .session-row:hover {
             background: var(--row-surface-hover);
             border-color: var(--glass-border);
             border-left-color: var(--accent-primary);
         }
 
+        .session-row[data-row-session="rest"]:hover {
+            border-left-color: var(--rest-accent);
+        }
+
         .mood-badge {
             background: var(--badge-surface);
             border: 1px solid var(--badge-border);
             color: var(--accent-text);
+        }
+
+        .meta-badge {
+            background: var(--row-surface);
+            border: 1px solid var(--glass-border);
+            color: var(--text-muted);
+        }
+
+        .meta-badge-rest {
+            background: var(--rest-badge-bg);
+            border: 1px solid var(--rest-badge-border);
+            color: var(--rest-accent);
+        }
+
+        /* Visually hidden utility (accessible to screen readers) */
+        .visually-hidden:where(:not(:focus-within, :active)) {
+            position: absolute !important;
+            clip-path: inset(50%) !important;
+            overflow: hidden !important;
+            width: 1px !important;
+            height: 1px !important;
+            margin: -1px !important;
+            padding: 0 !important;
+            border: 0 !important;
+            white-space: nowrap !important;
         }
 
         /* Standard custom scrollbar (no transition on scrollbar-color to avoid WebKit flicker) */
@@ -470,54 +915,101 @@
         }
 
         /* Accessible keyboard focus indicators */
-        :where(a:any-link, button):focus-visible {
+        :where(a:any-link, button, summary, input):focus-visible {
             outline: 2px solid var(--focus-ring);
             outline-offset: 2px;
         }
 
         /* Larger touch targets on coarse pointers */
         @media (pointer: coarse) {
-            .theme-option {
-                min-height: 36px;
+            .pill-option,
+            .preset-pill,
+            .chime-toggle {
+                min-block-size: 36px;
             }
         }
 
-        /* Respect reduced motion preferences */
-        @media (prefers-reduced-motion: reduce) {
-            .animate-blob,
-            .running-dot {
-                animation: none !important;
+        /* Reinforced contrast preference */
+        @media (prefers-contrast: more) {
+            :root,
+            [data-theme="neon-focus"] {
+                --glass-border: rgba(216, 180, 254, 0.58);
+                --text-muted: #d4d4dc;
+                --horizon-track: rgba(255, 255, 255, 0.22);
             }
 
-            *,
-            *::before,
-            *::after {
-                transition-duration: 0.01ms !important;
+            [data-theme="millennial-lilac"] {
+                --glass-border: rgba(88, 28, 135, 0.48);
+                --text-muted: #3f2e52;
+                --horizon-track: rgba(88, 28, 135, 0.22);
+            }
+
+            #session-progress {
+                block-size: 4px;
             }
         }
 
         /* Forced Colors / High Contrast mode support */
         @media (forced-colors: active) {
-            .glass-card,
-            .theme-switcher,
+            .glass-card {
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+                background: Canvas;
+                color: CanvasText;
+                border: 2px solid CanvasText;
+                box-shadow: none;
+            }
+
+            #timer-card::before {
+                display: none;
+            }
+
+            #timer-card[data-ambient-state="active"] {
+                border: 2px solid Highlight;
+            }
+
+            #timer-card[data-ambient-state="complete"] {
+                border: 2px solid Highlight;
+            }
+
+            #timer-card[data-ambient-state="stalled"] {
+                border: 2px dashed Highlight;
+            }
+
+            #session-progress {
+                border-top: 1px solid CanvasText;
+                background: Canvas;
+                block-size: 6px;
+            }
+
+            #session-progress::-webkit-progress-value {
+                background: Highlight;
+            }
+
+            #session-progress::-moz-progress-bar {
+                background: Highlight;
+            }
+
+            .pill-group,
             .session-count-pill,
+            #precision-disclosure,
+            #stall-banner,
             #toast {
                 border: 1px solid CanvasText;
                 box-shadow: none;
             }
 
-            #timer-card[data-running="true"] {
-                border: 2px solid Highlight;
-            }
-
-            .theme-option[aria-pressed="true"] {
+            .pill-option[aria-pressed="true"],
+            .preset-pill[aria-pressed="true"],
+            .chime-toggle[aria-pressed="true"] {
                 border: 2px solid Highlight;
                 outline: 1px solid Highlight;
             }
 
             .btn-primary,
             .btn-secondary,
-            .btn-save {
+            .btn-save,
+            .btn-transition {
                 border: 1px solid ButtonBorder;
                 box-shadow: none;
             }
@@ -527,11 +1019,14 @@
                 border-left: 3px solid Highlight;
             }
 
-            .mood-badge {
+            .mood-badge,
+            .meta-badge,
+            .meta-badge-rest,
+            .ambient-badge {
                 border: 1px solid CanvasText;
             }
 
-            :where(a:any-link, button):focus-visible {
+            :where(a:any-link, button, summary, input):focus-visible {
                 outline: 3px solid Highlight;
                 outline-offset: 2px;
             }
@@ -541,62 +1036,201 @@
 
 <body class="flex flex-col items-center justify-center p-4 text-ink font-sans">
 
-    <main class="w-full max-w-md flex flex-col gap-6">
+    <main class="w-full max-w-lg flex flex-col gap-6">
         <!-- Main Timer Card -->
-        <section id="timer-card" data-running="false" aria-label="Focus timer"
-            class="glass-card rounded-2xl p-6 sm:p-8 relative overflow-hidden group transition-all duration-300">
-            <!-- Decorative ambient mesh circles behind card content -->
+        <section id="timer-card" data-running="false" data-ambient-state="idle" aria-labelledby="session-heading"
+            class="glass-card rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+            <!-- Static atmospheric mesh layers behind card content (no competing motion) -->
             <div aria-hidden="true"
-                class="mesh-blob-primary pointer-events-none absolute -top-10 -right-10 w-36 h-36 rounded-full filter blur-2xl opacity-75 animate-blob">
+                class="mesh-blob-primary pointer-events-none absolute -top-10 -right-10 w-36 h-36 rounded-full filter blur-2xl opacity-75">
             </div>
             <div aria-hidden="true"
-                class="mesh-blob-secondary pointer-events-none absolute -bottom-10 -left-10 w-36 h-36 rounded-full filter blur-2xl opacity-75 animate-blob animation-delay-2000">
+                class="mesh-blob-secondary pointer-events-none absolute -bottom-10 -left-10 w-36 h-36 rounded-full filter blur-2xl opacity-75">
             </div>
 
             <!-- Header + Theme Preset Switcher -->
-            <header class="relative z-10 flex flex-wrap items-center justify-between gap-3 mb-6 sm:mb-8">
+            <header class="relative z-10 flex flex-wrap items-center justify-between gap-3 mb-4">
                 <div>
-                    <h1 class="text-xl sm:text-2xl font-semibold tracking-wide text-ink leading-tight">Work Session</h1>
-                    <p class="text-muted text-xs sm:text-sm">Focus Timer</p>
+                    <h1 id="session-heading" class="text-xl sm:text-2xl font-semibold tracking-wide text-ink leading-tight">Work Session</h1>
+                    <p id="session-subtitle" class="text-muted text-xs sm:text-sm">Ambient Focus</p>
                 </div>
 
                 <div role="group" aria-label="Color theme preset"
-                    class="theme-switcher inline-flex items-center rounded-full shrink-0">
+                    class="pill-group inline-flex items-center rounded-full shrink-0">
                     <button type="button" data-theme-option="neon-focus" aria-pressed="true"
-                        class="theme-option px-3 py-1 rounded-full text-xs font-semibold tracking-wide whitespace-nowrap">
+                        class="pill-option px-3 py-1 rounded-full text-xs font-semibold tracking-wide whitespace-nowrap">
                         Neon Focus
                     </button>
                     <button type="button" data-theme-option="millennial-lilac" aria-pressed="false"
-                        class="theme-option px-3 py-1 rounded-full text-xs font-semibold tracking-wide whitespace-nowrap">
+                        class="pill-option px-3 py-1 rounded-full text-xs font-semibold tracking-wide whitespace-nowrap">
                         Lilac Calm
                     </button>
                 </div>
             </header>
 
-            <!-- HUD-Style Timer Display -->
-            <div class="text-center mb-8 sm:mb-10 relative z-10 mx-auto">
-                <div id="timer-display" role="timer" aria-label="Elapsed time"
-                    class="font-mono text-5xl sm:text-6xl md:text-7xl font-bold tracking-tighter text-ink tabular-nums">
-                    00:00:00<span class="text-xl sm:text-2xl md:text-3xl text-accent">.00</span>
+            <!-- Compact Mode Strip: Focus/Rest + Ambient/Precision + Chime -->
+            <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div role="group" aria-label="Session type"
+                    class="pill-group inline-flex items-center rounded-full shrink-0">
+                    <button id="session-focus-btn" type="button" data-session-option="focus" aria-pressed="true"
+                        class="pill-option inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold tracking-wide whitespace-nowrap">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"></path>
+                        </svg>
+                        <span>Focus</span>
+                    </button>
+                    <button id="session-rest-btn" type="button" data-session-option="rest" aria-pressed="false"
+                        class="pill-option inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold tracking-wide whitespace-nowrap">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                        </svg>
+                        <span>Rest</span>
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <div role="group" aria-label="Timer display mode"
+                        class="pill-group inline-flex items-center rounded-full shrink-0">
+                        <button type="button" data-view-option="ambient" aria-pressed="true"
+                            class="pill-option px-2.5 py-1 rounded-full text-xs font-semibold tracking-wide whitespace-nowrap">
+                            Ambient
+                        </button>
+                        <button type="button" data-view-option="precision" aria-pressed="false"
+                            class="pill-option px-2.5 py-1 rounded-full text-xs font-semibold tracking-wide whitespace-nowrap">
+                            Precision
+                        </button>
+                    </div>
+
+                    <button id="chime-toggle" type="button" aria-pressed="false"
+                        class="chime-toggle inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                        </svg>
+                        <span id="chime-label">Chime: Off</span>
+                    </button>
                 </div>
             </div>
 
-            <!-- Controls -->
+            <!-- Session Target Presets -->
+            <div class="relative z-10 mb-6">
+                <div id="target-presets" role="group" aria-label="Session target duration"
+                    class="flex flex-wrap items-center gap-1.5">
+                    <!-- Populated dynamically for Focus (15m/25m/45m/60m/Open) or Rest (5m/10m/15m/Open) -->
+                </div>
+
+                <form id="custom-target-form" hidden
+                    class="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
+                    <label for="custom-minutes-input" class="text-muted font-medium">Custom minutes (1–240):</label>
+                    <input id="custom-minutes-input" type="number" min="1" max="240" step="1" inputmode="numeric" required
+                        class="custom-target-input w-20 px-2.5 py-1 rounded-lg font-mono text-xs tabular-nums">
+                    <button type="submit"
+                        class="preset-pill px-3 py-1 rounded-lg text-xs font-semibold">
+                        Set
+                    </button>
+                </form>
+            </div>
+
+            <!-- Ambient Mode Stage (Glanceable Default) -->
+            <div id="ambient-stage" class="relative z-10 text-center mb-6 sm:mb-7">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold tracking-wide ambient-badge mb-3">
+                    <span class="ambient-dot" aria-hidden="true"></span>
+                    <span id="ambient-state-label">Ready</span>
+                </div>
+
+                <p id="ambient-phase-label" class="text-3xl sm:text-4xl font-semibold tracking-tight text-ink leading-snug">
+                    Ready when you are
+                </p>
+                <p id="ambient-phase-hint" class="text-sm text-muted mt-1.5">
+                    25m focus horizon
+                </p>
+
+                <!-- On-Demand Precision Disclosure -->
+                <details id="precision-disclosure" class="mt-5 rounded-xl text-left">
+                    <summary class="px-3.5 py-2 flex items-center justify-between gap-2 text-xs font-medium text-muted hover:text-ink transition-colors">
+                        <span class="inline-flex items-center gap-2">
+                            <svg class="disclosure-chevron w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                            </svg>
+                            <span>Inspect exact time</span>
+                        </span>
+                        <span class="inline-flex items-center gap-2">
+                            <span id="peek-time-chip" class="peek-chip font-mono text-xs tabular-nums text-ink" aria-hidden="true">00:00:00</span>
+                            <kbd class="kbd-hint px-1.5 py-0.5 rounded text-[10px] font-mono" aria-hidden="true">P</kbd>
+                        </span>
+                    </summary>
+
+                    <div class="px-4 pb-3.5 pt-2 border-t border-glass-border flex flex-col gap-1.5 text-center">
+                        <div id="timer-display-ambient" role="timer" aria-label="Exact elapsed time"
+                            class="font-mono text-2xl sm:text-3xl font-bold tracking-tight text-ink tabular-nums">
+                            00:00:00
+                        </div>
+                        <p id="ambient-remaining-readout" class="text-xs text-muted font-mono tabular-nums">
+                            25:00 remaining · 0% of 25m
+                        </p>
+                        <p id="ambient-heartbeat-status" class="text-[11px] text-muted">
+                            Idle · Ready
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- Precision Mode Stage (Chronometric HUD) -->
+            <div id="precision-stage" class="text-center mb-6 sm:mb-8 relative z-10 mx-auto">
+                <div id="timer-display" role="timer" aria-label="Elapsed time"
+                    class="font-mono text-5xl sm:text-6xl font-bold tracking-tighter text-ink tabular-nums">
+                    00:00:00<span class="text-xl sm:text-2xl text-accent">.00</span>
+                </div>
+                <p id="precision-target-caption" class="text-xs text-muted mt-2">
+                    25m focus horizon · Ready when you are
+                </p>
+            </div>
+
+            <!-- Contextual Completion Transition Bar (Hidden unless complete) -->
+            <div id="complete-transition-bar" hidden class="relative z-10 mb-5 flex justify-center">
+                <button id="complete-action-btn" type="button"
+                    class="btn-transition btn-motion inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold tracking-wide">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+                    <span id="complete-action-label">Save &amp; Start 5m Rest</span>
+                </button>
+            </div>
+
+            <!-- Honest Stall & Recovery Banner (Hidden unless watchdog/DB detects real failure) -->
+            <div id="stall-banner" hidden role="alert"
+                class="relative z-10 mb-5 p-3 rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div class="flex items-start gap-2 min-w-0 flex-1">
+                    <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path>
+                    </svg>
+                    <span id="stall-message" class="leading-snug">Timer heartbeat interrupted — elapsed time reconciled.</span>
+                </div>
+                <button id="stall-recover-btn" type="button"
+                    class="preset-pill px-3 py-1 rounded-lg text-xs font-semibold shrink-0">
+                    Resume Flow
+                </button>
+            </div>
+
+            <!-- Primary Controls -->
             <div class="flex flex-wrap justify-center gap-3 sm:gap-4 relative z-10">
                 <button id="reset-btn" type="button"
-                    class="btn-secondary flex-1 sm:flex-none px-4 sm:px-6 py-3 rounded-xl hover:scale-105 active:scale-95 transition-all duration-200 backdrop-blur-xs text-sm font-semibold tracking-wide">
+                    class="btn-secondary btn-motion flex-1 sm:flex-none px-4 sm:px-6 py-3 rounded-xl backdrop-blur-xs text-sm font-semibold tracking-wide">
                     RESET
                 </button>
                 <button id="toggle-btn" type="button" data-state="idle"
-                    class="btn-primary flex-[2] sm:flex-none inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 rounded-xl hover:scale-105 active:scale-95 transition-all duration-200 font-bold tracking-wide min-w-[128px]">
+                    class="btn-primary btn-motion flex-[2] sm:flex-none inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 rounded-xl font-bold tracking-wide min-w-[132px]">
                     START
                 </button>
                 <button id="save-btn" type="button"
-                    class="btn-save flex-1 sm:flex-none px-4 sm:px-6 py-3 rounded-xl hover:scale-105 active:scale-95 transition-all duration-200 backdrop-blur-xs text-sm font-semibold tracking-wide opacity-50 cursor-not-allowed"
+                    class="btn-save btn-motion flex-1 sm:flex-none px-4 sm:px-6 py-3 rounded-xl backdrop-blur-xs text-sm font-semibold tracking-wide opacity-50 cursor-not-allowed"
                     disabled>
                     SAVE
                 </button>
             </div>
+
+            <!-- Edge-Hugging Horizon Hairline (Native <progress>) -->
+            <progress id="session-progress" max="100" value="0" aria-label="Focus session progress" aria-valuetext="Ready when you are — 0 percent"></progress>
         </section>
 
         <!-- History Card -->
@@ -618,26 +1252,41 @@
     </main>
 
     <!-- Editorial Attribution Footer -->
-    <footer class="w-full max-w-md mt-6 text-center text-xs text-muted">
-        Color system inspired by
+    <footer class="w-full max-w-lg mt-6 text-center text-xs text-muted leading-relaxed">
+        Inspired by
         <a href="https://rohithtp.github.io/ThoughtsInWords/articles/design/purple-design-aesthetic-trends-2026.html"
            target="_blank" rel="noopener noreferrer"
            class="text-accent-text underline underline-offset-4 hover:text-accent-hover transition-colors">
-            The Purple Renaissance: Design Trends &amp; Aesthetic Evolution (2025–2026)
+            The Purple Renaissance
+        </a>
+        &amp;
+        <a href="https://rohithtp.github.io/ThoughtsInWords/articles/design/calm-technology-ambient-progress-indicators.html"
+           target="_blank" rel="noopener noreferrer"
+           class="text-accent-text underline underline-offset-4 hover:text-accent-hover transition-colors">
+            Calm Technology &amp; Ambient Progress Indicators
         </a>.
     </footer>
 
-    <!-- Notification Toast (Hidden by default) -->
-    <div id="toast" role="status" aria-live="polite" aria-atomic="true"
-        class="fixed bottom-5 left-1/2 transform -translate-x-1/2 glass-card px-6 py-3 rounded-full text-sm font-medium text-ink opacity-0 translate-y-10 transition-all duration-300 pointer-events-none z-50 flex items-center gap-2 w-max max-w-[90vw]">
+    <!-- Centralized Polite Screen-Reader Live Region (Fires strictly on semantic milestones) -->
+    <p id="ambient-announcer" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
+
+    <!-- Visual Notification Toast (Announcements unified through #ambient-announcer) -->
+    <div id="toast" aria-hidden="true"
+        class="toast-hidden fixed bottom-5 left-1/2 glass-card px-6 py-3 rounded-full text-sm font-medium text-ink z-50 flex items-center gap-2 w-max max-w-[90vw]">
         <svg class="w-4 h-4 text-saved shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
         </svg>
-        <span id="toast-message">Session Saved successfully</span>
+        <span id="toast-message">Session saved successfully</span>
     </div>
 
     <script>
         const THEME_STORAGE_KEY = 'vitreous-theme';
+        const VIEW_MODE_STORAGE_KEY = 'vitreous-view-mode';
+        const SESSION_TYPE_STORAGE_KEY = 'vitreous-session-type';
+        const FOCUS_TARGET_STORAGE_KEY = 'vitreous-target-minutes';
+        const REST_TARGET_STORAGE_KEY = 'vitreous-rest-target-minutes';
+        const CHIME_STORAGE_KEY = 'vitreous-chime';
+
         const THEMES = {
             'neon-focus': {
                 label: 'Neon Focus',
@@ -651,8 +1300,23 @@
             }
         };
 
+        const SESSION_PRESETS = {
+            focus: {
+                title: 'Work Session',
+                defaultMinutes: 25,
+                presets: [15, 25, 45, 60, 0],
+                progressLabel: 'Focus session progress'
+            },
+            rest: {
+                title: 'Rest Session',
+                defaultMinutes: 5,
+                presets: [5, 10, 15, 0],
+                progressLabel: 'Rest session progress'
+            }
+        };
+
         /**
-         * IndexedDB Wrapper Class
+         * IndexedDB Wrapper Class (TimerAppDB v1 — backward compatible)
          */
         class DBManager {
             constructor(dbName = 'TimerAppDB', version = 1) {
@@ -687,15 +1351,20 @@
                 });
             }
 
-            async saveSession(duration, theme) {
+            async saveSession(duration, theme, meta = {}) {
+                if (!this.db) throw new Error('Database not initialized');
                 return new Promise((resolve, reject) => {
                     const transaction = this.db.transaction(['sessions'], 'readwrite');
                     const store = transaction.objectStore('sessions');
+                    const sessionType = meta.sessionType === 'rest' ? 'rest' : 'focus';
                     const session = {
                         timestamp: Date.now(),
                         duration: duration,
-                        label: 'Work Session',
-                        theme: theme
+                        label: sessionType === 'rest' ? 'Rest Session' : 'Work Session',
+                        theme: theme,
+                        mode: meta.mode || 'ambient',
+                        targetDurationMs: typeof meta.targetDurationMs === 'number' ? meta.targetDurationMs : 0,
+                        sessionType: sessionType
                     };
                     const request = store.add(session);
 
@@ -705,13 +1374,13 @@
             }
 
             async getSessions() {
+                if (!this.db) return [];
                 return new Promise((resolve, reject) => {
                     const transaction = this.db.transaction(['sessions'], 'readonly');
                     const store = transaction.objectStore('sessions');
-                    const request = store.getAll(); // Get all sessions
+                    const request = store.getAll();
 
                     request.onsuccess = () => {
-                        // Sort locally (descending by timestamp)
                         const sorted = request.result.sort((a, b) => b.timestamp - a.timestamp);
                         resolve(sorted);
                     };
@@ -720,6 +1389,7 @@
             }
 
             async saveState(state) {
+                if (!this.db) throw new Error('Database not initialized');
                 return new Promise((resolve, reject) => {
                     const transaction = this.db.transaction(['appState'], 'readwrite');
                     const store = transaction.objectStore('appState');
@@ -731,6 +1401,7 @@
             }
 
             async getState() {
+                if (!this.db) return null;
                 return new Promise((resolve, reject) => {
                     const transaction = this.db.transaction(['appState'], 'readonly');
                     const store = transaction.objectStore('appState');
@@ -743,15 +1414,67 @@
         }
 
         /**
-         * Timer Engine Class
+         * Adaptive Dual-Cadence Timer Engine
+         *  - 'ambient' cadence: ~1 Hz drift-corrected setTimeout (thermal calm)
+         *  - 'precision' cadence: 60fps requestAnimationFrame (chronometric HUD)
          */
         class TimerEngine {
             constructor(onTick) {
                 this.startTime = 0;
                 this.elapsedBeforeStart = 0;
                 this.isRunning = false;
+                this.cadence = 'ambient';
                 this.rAFId = null;
+                this.timeoutId = null;
                 this.onTick = onTick;
+            }
+
+            setCadence(cadence) {
+                const resolved = cadence === 'precision' ? 'precision' : 'ambient';
+                if (this.cadence === resolved) return;
+                this.cadence = resolved;
+                if (this.isRunning) {
+                    this.stopLoop();
+                    this.onTick(this.getElapsedTime());
+                    this.scheduleLoop();
+                }
+            }
+
+            stopLoop() {
+                if (this.rAFId !== null) {
+                    cancelAnimationFrame(this.rAFId);
+                    this.rAFId = null;
+                }
+                if (this.timeoutId !== null) {
+                    clearTimeout(this.timeoutId);
+                    this.timeoutId = null;
+                }
+            }
+
+            scheduleLoop() {
+                if (!this.isRunning) return;
+                this.stopLoop();
+
+                if (this.cadence === 'precision') {
+                    const loop = () => {
+                        if (!this.isRunning || this.cadence !== 'precision') return;
+                        this.onTick(this.getElapsedTime());
+                        this.rAFId = requestAnimationFrame(loop);
+                    };
+                    this.rAFId = requestAnimationFrame(loop);
+                } else {
+                    const tickAmbient = () => {
+                        if (!this.isRunning || this.cadence !== 'ambient') return;
+                        const elapsed = this.getElapsedTime();
+                        this.onTick(elapsed);
+                        const remainder = elapsed % 1000;
+                        const delay = Math.max(50, 1000 - remainder);
+                        this.timeoutId = setTimeout(tickAmbient, delay);
+                    };
+                    const initialElapsed = this.getElapsedTime();
+                    const initialDelay = Math.max(50, 1000 - (initialElapsed % 1000));
+                    this.timeoutId = setTimeout(tickAmbient, initialDelay);
+                }
             }
 
             start() {
@@ -759,55 +1482,54 @@
 
                 this.isRunning = true;
                 this.startTime = Date.now();
-
-                const loop = () => {
-                    this.onTick(this.getElapsedTime());
-                    this.rAFId = requestAnimationFrame(loop);
-                };
-                this.rAFId = requestAnimationFrame(loop);
+                this.onTick(this.getElapsedTime());
+                this.scheduleLoop();
             }
 
             pause() {
                 if (!this.isRunning) return;
 
                 this.isRunning = false;
-                cancelAnimationFrame(this.rAFId);
+                this.stopLoop();
                 this.elapsedBeforeStart += Date.now() - this.startTime;
-                this.onTick(this.getElapsedTime()); // One last update
+                this.onTick(this.getElapsedTime());
             }
 
             reset() {
                 this.isRunning = false;
-                cancelAnimationFrame(this.rAFId);
+                this.stopLoop();
                 this.startTime = 0;
                 this.elapsedBeforeStart = 0;
                 this.onTick(0);
             }
 
-            getElapsedTime() {
-                if (this.isRunning) {
-                    return (Date.now() - this.startTime) + this.elapsedBeforeStart;
-                }
-                return this.elapsedBeforeStart;
+            resync() {
+                if (!this.isRunning) return;
+                this.onTick(this.getElapsedTime());
+                this.scheduleLoop();
             }
 
-            // Restore from persisted state
+            getElapsedTime() {
+                if (this.isRunning) {
+                    return Math.max(0, (Date.now() - this.startTime) + this.elapsedBeforeStart);
+                }
+                return Math.max(0, this.elapsedBeforeStart);
+            }
+
             loadState(state) {
                 if (!state) return;
 
-                this.elapsedBeforeStart = state.elapsedBeforeStart || 0;
+                this.stopLoop();
+                this.elapsedBeforeStart = Math.max(0, state.elapsedBeforeStart || 0);
 
                 if (state.isRunning) {
                     this.startTime = state.startTime || Date.now();
                     this.isRunning = true;
-                    // Resume immediately
-                    const loop = () => {
-                        this.onTick(this.getElapsedTime());
-                        this.rAFId = requestAnimationFrame(loop);
-                    };
-                    this.rAFId = requestAnimationFrame(loop);
+                    this.onTick(this.getElapsedTime());
+                    this.scheduleLoop();
                 } else {
                     this.isRunning = false;
+                    this.startTime = 0;
                     this.onTick(this.elapsedBeforeStart);
                 }
             }
@@ -827,15 +1549,50 @@
         class App {
             constructor() {
                 this.db = new DBManager();
-                this.timer = new TimerEngine(this.updateTimerUI.bind(this));
+                this.timer = new TimerEngine(this.handleTick.bind(this));
 
-                // Guards a saved-but-unchanged session from being recorded twice.
+                // Session & state machine fields
                 this.saved = false;
                 this.toastTimeoutId = null;
+                this.announceTimeoutId = null;
+                this.ambientState = 'idle'; // idle | active | paused | stalled | complete
+                this.stallReason = null;    // 'heartbeat' | 'storage' | null
+                this.completedAnnounced = false;
+                this.lastPhaseKey = 'idle';
+                this.lastHeartbeatAt = Date.now();
+                this.hiddenAt = null;
+                this.backgroundSyncNote = false;
+                this.consecutiveDbErrors = 0;
+                this.isRestoring = false;
+                this.audioCtx = null;
 
-                // Elements
+                // DOM Elements
                 this.timerCardEl = document.getElementById('timer-card');
+                this.sessionHeadingEl = document.getElementById('session-heading');
+                this.sessionSubtitleEl = document.getElementById('session-subtitle');
                 this.displayEl = document.getElementById('timer-display');
+                this.precisionCaptionEl = document.getElementById('precision-target-caption');
+                this.ambientStateLabelEl = document.getElementById('ambient-state-label');
+                this.ambientPhaseLabelEl = document.getElementById('ambient-phase-label');
+                this.ambientPhaseHintEl = document.getElementById('ambient-phase-hint');
+                this.precisionDisclosureEl = document.getElementById('precision-disclosure');
+                this.precisionSummaryEl = this.precisionDisclosureEl.querySelector('summary');
+                this.peekTimeChipEl = document.getElementById('peek-time-chip');
+                this.ambientDisplayEl = document.getElementById('timer-display-ambient');
+                this.ambientRemainingEl = document.getElementById('ambient-remaining-readout');
+                this.ambientHeartbeatEl = document.getElementById('ambient-heartbeat-status');
+                this.progressEl = document.getElementById('session-progress');
+                this.targetPresetsEl = document.getElementById('target-presets');
+                this.customTargetFormEl = document.getElementById('custom-target-form');
+                this.customMinutesInputEl = document.getElementById('custom-minutes-input');
+                this.chimeToggleEl = document.getElementById('chime-toggle');
+                this.chimeLabelEl = document.getElementById('chime-label');
+                this.completeBarEl = document.getElementById('complete-transition-bar');
+                this.completeActionBtn = document.getElementById('complete-action-btn');
+                this.completeActionLabelEl = document.getElementById('complete-action-label');
+                this.stallBannerEl = document.getElementById('stall-banner');
+                this.stallMessageEl = document.getElementById('stall-message');
+                this.stallRecoverBtn = document.getElementById('stall-recover-btn');
                 this.toggleBtn = document.getElementById('toggle-btn');
                 this.resetBtn = document.getElementById('reset-btn');
                 this.saveBtn = document.getElementById('save-btn');
@@ -843,19 +1600,107 @@
                 this.sessionCountEl = document.getElementById('session-count');
                 this.toastEl = document.getElementById('toast');
                 this.toastMessageEl = document.getElementById('toast-message');
+                this.announcerEl = document.getElementById('ambient-announcer');
+
                 this.themeButtons = Array.from(document.querySelectorAll('[data-theme-option]'));
+                this.viewButtons = Array.from(document.querySelectorAll('[data-view-option]'));
+                this.sessionButtons = Array.from(document.querySelectorAll('[data-session-option]'));
                 this.colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
                 this.themeColorMeta = document.querySelector('meta[name="theme-color"]');
 
-                // Initialize theme state immediately from bootstrapped <html> attribute
+                // Hydrate preferences from localStorage / bootstrapped <html> attributes
                 this.currentTheme = this.normalizeTheme(document.documentElement.dataset.theme);
-                this.applyTheme(this.currentTheme, { persist: false });
+                this.viewMode = this.normalizeViewMode(document.documentElement.dataset.viewMode);
+                this.sessionType = this.normalizeSessionType(document.documentElement.dataset.sessionType);
+                this.focusTargetMinutes = this.readStoredTargetMinutes(FOCUS_TARGET_STORAGE_KEY, SESSION_PRESETS.focus.defaultMinutes);
+                this.restTargetMinutes = this.readStoredTargetMinutes(REST_TARGET_STORAGE_KEY, SESSION_PRESETS.rest.defaultMinutes);
+                this.chimeEnabled = this.readStoredBoolean(CHIME_STORAGE_KEY, false);
 
+                this.applyTheme(this.currentTheme, { persist: false });
+                this.applyViewMode(this.viewMode, { persist: false, announce: false });
+                this.applySessionTypeUI(this.sessionType);
+                this.applyChimeState(this.chimeEnabled, { persist: false });
+                this.renderTargetPresets();
+                this.updateTimerUI(0);
+
+                this.exposeDebugHooks();
                 this.init();
             }
 
             normalizeTheme(theme) {
                 return Object.prototype.hasOwnProperty.call(THEMES, theme) ? theme : 'neon-focus';
+            }
+
+            normalizeViewMode(mode) {
+                return mode === 'precision' ? 'precision' : 'ambient';
+            }
+
+            normalizeSessionType(type) {
+                return type === 'rest' ? 'rest' : 'focus';
+            }
+
+            readStoredTargetMinutes(key, fallback) {
+                try {
+                    const raw = localStorage.getItem(key);
+                    if (raw === null) return fallback;
+                    const parsed = Number.parseInt(raw, 10);
+                    if (Number.isInteger(parsed) && parsed >= 0 && parsed <= 240) {
+                        return parsed;
+                    }
+                } catch (e) {}
+                return fallback;
+            }
+
+            readStoredBoolean(key, fallback) {
+                try {
+                    const raw = localStorage.getItem(key);
+                    if (raw === 'true') return true;
+                    if (raw === 'false') return false;
+                } catch (e) {}
+                return fallback;
+            }
+
+            getTargetMinutes() {
+                return this.sessionType === 'rest' ? this.restTargetMinutes : this.focusTargetMinutes;
+            }
+
+            getTargetDurationMs() {
+                return this.getTargetMinutes() * 60 * 1000;
+            }
+
+            setTargetMinutes(minutes, { persist = true, announce = false } = {}) {
+                const clamped = Math.max(0, Math.min(240, Math.round(minutes)));
+                if (this.sessionType === 'rest') {
+                    this.restTargetMinutes = clamped;
+                } else {
+                    this.focusTargetMinutes = clamped;
+                }
+
+                if (persist) {
+                    const key = this.sessionType === 'rest' ? REST_TARGET_STORAGE_KEY : FOCUS_TARGET_STORAGE_KEY;
+                    try {
+                        localStorage.setItem(key, String(clamped));
+                    } catch (e) {}
+                }
+
+                // Recompute completion status if user extends target beyond elapsed time
+                const elapsed = this.timer.getElapsedTime();
+                const targetMs = this.getTargetDurationMs();
+                if (targetMs === 0 || elapsed < targetMs) {
+                    this.completedAnnounced = false;
+                }
+
+                this.renderTargetPresets();
+                this.syncAmbientState(elapsed);
+                this.updateTimerUI(elapsed);
+                this.saveCurrentState();
+
+                if (announce) {
+                    const label = clamped === 0
+                        ? `Open-ended ${this.sessionType === 'rest' ? 'rest' : 'focus'} session selected.`
+                        : `${clamped} minute ${this.sessionType === 'rest' ? 'rest' : 'focus'} target selected.`;
+                    this.announcePolite(label);
+                }
             }
 
             applyTheme(theme, { persist = true } = {}) {
@@ -879,31 +1724,183 @@
                 if (persist) {
                     try {
                         localStorage.setItem(THEME_STORAGE_KEY, resolved);
-                    } catch (e) {
-                        // Storage blocked — theme still applies for this session.
-                    }
+                    } catch (e) {}
                 }
+            }
+
+            applyViewMode(mode, { persist = true, announce = false } = {}) {
+                const resolved = this.normalizeViewMode(mode);
+                this.viewMode = resolved;
+                document.documentElement.dataset.viewMode = resolved;
+
+                this.viewButtons.forEach((btn) => {
+                    const isActive = btn.dataset.viewOption === resolved;
+                    btn.setAttribute('aria-pressed', String(isActive));
+                });
+
+                this.timer.setCadence(resolved);
+                this.updateHeaderSubtitle();
+
+                if (persist) {
+                    try {
+                        localStorage.setItem(VIEW_MODE_STORAGE_KEY, resolved);
+                    } catch (e) {}
+                }
+
+                this.updateTimerUI(this.timer.getElapsedTime());
+
+                if (announce) {
+                    this.announcePolite(resolved === 'ambient' ? 'Ambient mode enabled.' : 'Precision mode enabled.');
+                }
+            }
+
+            applyChimeState(enabled, { persist = true, announce = false } = {}) {
+                this.chimeEnabled = Boolean(enabled);
+                this.chimeToggleEl.setAttribute('aria-pressed', String(this.chimeEnabled));
+                this.chimeLabelEl.textContent = this.chimeEnabled ? 'Chime: On' : 'Chime: Off';
+
+                if (persist) {
+                    try {
+                        localStorage.setItem(CHIME_STORAGE_KEY, String(this.chimeEnabled));
+                    } catch (e) {}
+                }
+
+                if (announce) {
+                    this.announcePolite(this.chimeEnabled ? 'Completion chime enabled.' : 'Completion chime muted.');
+                }
+            }
+
+            applySessionTypeUI(type) {
+                const resolved = this.normalizeSessionType(type);
+                this.sessionType = resolved;
+                document.documentElement.dataset.sessionType = resolved;
+
+                const config = SESSION_PRESETS[resolved];
+                this.sessionHeadingEl.textContent = config.title;
+                this.progressEl.setAttribute('aria-label', config.progressLabel);
+                this.updateHeaderSubtitle();
+
+                this.sessionButtons.forEach((btn) => {
+                    const isActive = btn.dataset.sessionOption === resolved;
+                    btn.setAttribute('aria-pressed', String(isActive));
+                });
+            }
+
+            updateHeaderSubtitle() {
+                const modeWord = this.viewMode === 'precision' ? 'Precision' : 'Ambient';
+                const sessionWord = this.sessionType === 'rest' ? 'Rest' : 'Focus';
+                this.sessionSubtitleEl.textContent = `${modeWord} ${sessionWord}`;
+            }
+
+            switchSessionType(type, { persist = true, announce = true, autoStart = false } = {}) {
+                const resolved = this.normalizeSessionType(type);
+                if (resolved === this.sessionType && !autoStart) return;
+
+                this.saved = false;
+                this.completedAnnounced = false;
+                this.lastPhaseKey = 'idle';
+                this.stallReason = null;
+                this.backgroundSyncNote = false;
+                this.hideStallBanner();
+                this.clearSavedHighlight();
+                this.customTargetFormEl.hidden = true;
+
+                this.timer.reset();
+                this.applySessionTypeUI(resolved);
+
+                if (persist) {
+                    try {
+                        localStorage.setItem(SESSION_TYPE_STORAGE_KEY, resolved);
+                    } catch (e) {}
+                }
+
+                this.renderTargetPresets();
+                this.syncAmbientState(0);
+                this.updateControls(false);
+                this.updateTimerUI(0);
+                this.saveCurrentState();
+
+                if (autoStart) {
+                    this.start();
+                } else if (announce) {
+                    const mins = this.getTargetMinutes();
+                    const horizon = mins > 0 ? `${mins} minute` : 'open-ended';
+                    const name = resolved === 'rest' ? 'Rest session' : 'Work session';
+                    this.announcePolite(`Switched to ${name}. ${horizon} horizon.`);
+                }
+            }
+
+            renderTargetPresets() {
+                const config = SESSION_PRESETS[this.sessionType];
+                const currentMinutes = this.getTargetMinutes();
+                const isCustomActive = !config.presets.includes(currentMinutes);
+
+                const pillsHtml = config.presets.map((mins) => {
+                    const isSelected = mins === currentMinutes;
+                    const label = mins === 0 ? 'Open' : `${mins}m`;
+                    const ariaLabel = mins === 0 ? 'Open-ended session' : `${mins} minutes`;
+                    return `<button type="button" data-target-minutes="${mins}" aria-pressed="${isSelected}" aria-label="${ariaLabel}" class="preset-pill px-2.5 py-1 rounded-full text-xs font-medium tabular-nums">${label}</button>`;
+                }).join('');
+
+                const customLabel = isCustomActive ? `Custom (${currentMinutes}m)` : 'Custom';
+                const customBtnHtml = `<button id="custom-target-btn" type="button" aria-pressed="${isCustomActive}" aria-expanded="${!this.customTargetFormEl.hidden}" aria-controls="custom-target-form" class="preset-pill px-2.5 py-1 rounded-full text-xs font-medium">${customLabel}</button>`;
+
+                this.targetPresetsEl.innerHTML = pillsHtml + customBtnHtml;
             }
 
             async init() {
                 this.bindEvents();
-                await this.db.init();
-                this.renderHistory();
-                this.checkForPersistedState();
+                try {
+                    await this.db.init();
+                    await this.renderHistory();
+                    await this.checkForPersistedState();
+                } catch (err) {
+                    console.error('Initialization DB error:', err);
+                    this.enterStalledState('storage', 'Could not access local storage — timer continues in memory.');
+                }
 
-                // Visibility API to handle tab switching/background throttling gracefully
+                // Visibility API: save on background & cleanly reconcile on foreground
                 document.addEventListener('visibilitychange', () => {
                     if (document.hidden) {
+                        this.hiddenAt = Date.now();
                         this.saveCurrentState();
+                    } else {
+                        this.handleForegroundReturn();
                     }
                 });
 
-                // Periodic save for crash recovery (every 1s if running)
+                // Periodic state checkpoint while running (every 2s)
                 setInterval(() => {
                     if (this.timer.isRunning) {
                         this.saveCurrentState();
                     }
-                }, 1000);
+                }, 2000);
+
+                // Heartbeat Watchdog (anti-"zombie breathing" — every 5s)
+                setInterval(() => {
+                    if (this.timer.isRunning && !document.hidden) {
+                        const gapMs = Date.now() - this.lastHeartbeatAt;
+                        if (gapMs > 15000 && this.ambientState !== 'stalled') {
+                            this.enterStalledState('heartbeat', 'Timer heartbeat interrupted — elapsed time reconciled.');
+                        }
+                    }
+                }, 5000);
+            }
+
+            handleForegroundReturn(simulatedGapMs = null) {
+                const gapMs = typeof simulatedGapMs === 'number'
+                    ? simulatedGapMs
+                    : (this.hiddenAt ? Date.now() - this.hiddenAt : 0);
+                this.hiddenAt = null;
+
+                if (!this.timer.isRunning) return;
+
+                this.lastHeartbeatAt = Date.now();
+                if (gapMs > 30000) {
+                    this.backgroundSyncNote = true;
+                }
+                this.timer.resync();
+                this.saveCurrentState();
             }
 
             bindEvents() {
@@ -913,10 +1910,103 @@
                     });
                 });
 
-                // Keep theme synced across multiple open tabs
+                this.viewButtons.forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        this.applyViewMode(btn.dataset.viewOption, { persist: true, announce: true });
+                    });
+                });
+
+                this.sessionButtons.forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        this.switchSessionType(btn.dataset.sessionOption, { persist: true, announce: true });
+                    });
+                });
+
+                this.chimeToggleEl.addEventListener('click', () => {
+                    this.applyChimeState(!this.chimeEnabled, { persist: true, announce: true });
+                });
+
+                // Delegated target presets + custom button
+                this.targetPresetsEl.addEventListener('click', (event) => {
+                    const customBtn = event.target.closest('#custom-target-btn');
+                    if (customBtn) {
+                        const willShow = this.customTargetFormEl.hidden;
+                        this.customTargetFormEl.hidden = !willShow;
+                        customBtn.setAttribute('aria-expanded', String(willShow));
+                        if (willShow) {
+                            const cur = this.getTargetMinutes();
+                            this.customMinutesInputEl.value = cur > 0 ? String(cur) : String(SESSION_PRESETS[this.sessionType].defaultMinutes);
+                            this.customMinutesInputEl.focus();
+                            this.customMinutesInputEl.select();
+                        }
+                        return;
+                    }
+
+                    const presetBtn = event.target.closest('[data-target-minutes]');
+                    if (!presetBtn) return;
+                    const mins = Number.parseInt(presetBtn.dataset.targetMinutes, 10);
+                    this.customTargetFormEl.hidden = true;
+                    this.setTargetMinutes(mins, { persist: true, announce: true });
+                });
+
+                this.customTargetFormEl.addEventListener('submit', (event) => {
+                    event.preventDefault();
+                    const mins = Number.parseInt(this.customMinutesInputEl.value, 10);
+                    if (!Number.isInteger(mins) || mins < 1 || mins > 240) return;
+                    this.customTargetFormEl.hidden = true;
+                    this.setTargetMinutes(mins, { persist: true, announce: true });
+                });
+
+                // On-demand hover/focus peek on closed <summary> (zero background ticking)
+                const refreshPeekChip = () => {
+                    if (!this.precisionDisclosureEl.open) {
+                        this.peekTimeChipEl.textContent = this.formatTime(this.timer.getElapsedTime(), false);
+                    }
+                };
+                this.precisionSummaryEl.addEventListener('pointerenter', refreshPeekChip);
+                this.precisionSummaryEl.addEventListener('focusin', refreshPeekChip);
+
+                // Refresh expanded disclosure immediately when opened
+                this.precisionDisclosureEl.addEventListener('toggle', () => {
+                    if (this.precisionDisclosureEl.open) {
+                        this.updateAmbientDisclosure(this.timer.getElapsedTime());
+                    }
+                });
+
+                // Contextual completion action button (Save & Take Rest / Save & Back to Focus)
+                this.completeActionBtn.addEventListener('click', async () => {
+                    if (this.timer.getElapsedTime() > 0 && !this.saved) {
+                        await this.saveSession({ quiet: true });
+                    }
+                    const nextType = this.sessionType === 'rest' ? 'focus' : 'rest';
+                    this.switchSessionType(nextType, { persist: true, announce: false, autoStart: true });
+                });
+
+                // Stall recovery button
+                this.stallRecoverBtn.addEventListener('click', async () => {
+                    await this.recoverFromStall();
+                });
+
+                // Cross-tab localStorage sync
                 window.addEventListener('storage', (event) => {
                     if (event.key === THEME_STORAGE_KEY) {
                         this.applyTheme(event.newValue, { persist: false });
+                    } else if (event.key === VIEW_MODE_STORAGE_KEY) {
+                        this.applyViewMode(event.newValue, { persist: false, announce: false });
+                    } else if (event.key === CHIME_STORAGE_KEY) {
+                        this.applyChimeState(event.newValue === 'true', { persist: false });
+                    } else if (event.key === FOCUS_TARGET_STORAGE_KEY) {
+                        this.focusTargetMinutes = this.readStoredTargetMinutes(FOCUS_TARGET_STORAGE_KEY, SESSION_PRESETS.focus.defaultMinutes);
+                        if (this.sessionType === 'focus') {
+                            this.renderTargetPresets();
+                            this.updateTimerUI(this.timer.getElapsedTime());
+                        }
+                    } else if (event.key === REST_TARGET_STORAGE_KEY) {
+                        this.restTargetMinutes = this.readStoredTargetMinutes(REST_TARGET_STORAGE_KEY, SESSION_PRESETS.rest.defaultMinutes);
+                        if (this.sessionType === 'rest') {
+                            this.renderTargetPresets();
+                            this.updateTimerUI(this.timer.getElapsedTime());
+                        }
                     }
                 });
 
@@ -931,63 +2021,581 @@
                 this.resetBtn.addEventListener('click', () => this.reset());
                 this.saveBtn.addEventListener('click', () => this.saveSession());
 
-                // Save state on unload
+                // Non-intrusive keyboard shortcuts (Space, P, M, R, Escape)
+                document.addEventListener('keydown', (event) => {
+                    if (event.metaKey || event.ctrlKey || event.altKey) return;
+                    const target = event.target;
+                    const tagName = target && target.tagName ? target.tagName.toLowerCase() : '';
+                    if (tagName === 'input' || tagName === 'textarea' || tagName === 'select' || (target && target.isContentEditable)) {
+                        if (event.key === 'Escape' && !this.customTargetFormEl.hidden) {
+                            this.customTargetFormEl.hidden = true;
+                            const customBtn = document.getElementById('custom-target-btn');
+                            if (customBtn) {
+                                customBtn.setAttribute('aria-expanded', 'false');
+                                customBtn.focus();
+                            }
+                        }
+                        return;
+                    }
+
+                    if (event.key === ' ') {
+                        const interactiveTags = ['button', 'a', 'summary'];
+                        if (interactiveTags.includes(tagName) || (target && target.closest('button, a, summary'))) {
+                            return;
+                        }
+                        event.preventDefault();
+                        if (this.timer.isRunning) {
+                            this.pause();
+                        } else {
+                            this.start();
+                        }
+                    } else if (event.key === 'p' || event.key === 'P') {
+                        if (this.viewMode === 'ambient') {
+                            event.preventDefault();
+                            this.precisionDisclosureEl.open = !this.precisionDisclosureEl.open;
+                            if (this.precisionDisclosureEl.open) {
+                                this.updateAmbientDisclosure(this.timer.getElapsedTime());
+                            }
+                        }
+                    } else if (event.key === 'm' || event.key === 'M') {
+                        event.preventDefault();
+                        const nextMode = this.viewMode === 'ambient' ? 'precision' : 'ambient';
+                        this.applyViewMode(nextMode, { persist: true, announce: true });
+                    } else if (event.key === 'r' || event.key === 'R') {
+                        event.preventDefault();
+                        const nextSession = this.sessionType === 'rest' ? 'focus' : 'rest';
+                        this.switchSessionType(nextSession, { persist: true, announce: true });
+                    } else if (event.key === 'Escape') {
+                        let handled = false;
+                        if (this.precisionDisclosureEl.open) {
+                            this.precisionDisclosureEl.open = false;
+                            handled = true;
+                        }
+                        if (!this.customTargetFormEl.hidden) {
+                            this.customTargetFormEl.hidden = true;
+                            const customBtn = document.getElementById('custom-target-btn');
+                            if (customBtn) customBtn.setAttribute('aria-expanded', 'false');
+                            handled = true;
+                        }
+                        if (handled) event.preventDefault();
+                    }
+                });
+
                 window.addEventListener('beforeunload', () => {
                     this.saveCurrentState();
                 });
             }
 
             start() {
-                this.saved = false; // new time accruing — allow saving again
+                this.saved = false;
+                this.backgroundSyncNote = false;
+                this.stallReason = null;
+                this.hideStallBanner();
                 this.clearSavedHighlight();
+                this.lastHeartbeatAt = Date.now();
+
+                const wasIdle = this.timer.getElapsedTime() === 0;
                 this.timer.start();
+                this.syncAmbientState(this.timer.getElapsedTime());
                 this.updateControls(true);
                 this.saveCurrentState();
+
+                if (wasIdle) {
+                    const msg = this.sessionType === 'rest'
+                        ? 'Rest session started. Unwinding.'
+                        : 'Focus session started. Settling in.';
+                    this.announcePolite(msg);
+                } else {
+                    this.announcePolite(this.sessionType === 'rest' ? 'Rest session resumed.' : 'Focus session resumed.');
+                }
             }
 
             pause() {
                 this.timer.pause();
+                this.syncAmbientState(this.timer.getElapsedTime());
                 this.updateControls(false);
                 this.saveCurrentState();
+                this.announcePolite('Timer paused.');
             }
 
             reset() {
                 this.saved = false;
+                this.completedAnnounced = false;
+                this.lastPhaseKey = 'idle';
+                this.stallReason = null;
+                this.backgroundSyncNote = false;
+                this.hideStallBanner();
                 this.clearSavedHighlight();
                 this.timer.reset();
+                this.syncAmbientState(0);
                 this.updateControls(false);
                 this.saveCurrentState();
+                this.announcePolite('Timer reset.');
             }
 
-            async saveSession() {
+            async saveSession({ quiet = false } = {}) {
                 const duration = this.timer.getElapsedTime();
                 if (duration === 0 || this.saved) return;
 
-                await this.db.saveSession(duration, this.currentTheme);
-                this.saved = true; // block duplicate saves until time changes
-                this.showToast();
-                this.renderHistory();
+                try {
+                    await this.db.saveSession(duration, this.currentTheme, {
+                        mode: this.viewMode,
+                        targetDurationMs: this.getTargetDurationMs(),
+                        sessionType: this.sessionType
+                    });
+                    this.saved = true;
+                    const msg = this.sessionType === 'rest' ? 'Rest session saved' : 'Work session saved';
+                    this.showToast(msg, { announce: !quiet });
+                    await this.renderHistory();
 
-                // Disable Save until the timer is restarted or reset.
-                this.saveBtn.disabled = true;
-                this.saveBtn.classList.add('opacity-50', 'cursor-not-allowed', 'is-saved');
+                    this.saveBtn.disabled = true;
+                    this.saveBtn.classList.add('opacity-50', 'cursor-not-allowed', 'is-saved');
+                    this.updateCompletionActionLabel();
+                } catch (err) {
+                    console.error('Failed to save session:', err);
+                    this.enterStalledState('storage', 'Could not save session to local storage.');
+                }
             }
 
             clearSavedHighlight() {
                 this.saveBtn.classList.remove('is-saved');
             }
 
-            saveCurrentState() {
-                const state = this.timer.getStateSnapshot();
-                this.db.saveState(state);
+            async saveCurrentState() {
+                const state = {
+                    ...this.timer.getStateSnapshot(),
+                    sessionType: this.sessionType,
+                    targetDurationMs: this.getTargetDurationMs(),
+                    completedAnnounced: this.completedAnnounced,
+                    lastPhase: this.lastPhaseKey
+                };
+
+                try {
+                    await this.db.saveState(state);
+                    this.consecutiveDbErrors = 0;
+                    if (this.stallReason === 'storage') {
+                        this.stallReason = null;
+                        this.hideStallBanner();
+                        this.syncAmbientState(this.timer.getElapsedTime());
+                    }
+                } catch (err) {
+                    console.error('Failed to persist state:', err);
+                    this.consecutiveDbErrors += 1;
+                    if (this.consecutiveDbErrors >= 2 && this.ambientState !== 'stalled') {
+                        this.enterStalledState('storage', 'Could not save state to local storage.');
+                    }
+                }
             }
 
             async checkForPersistedState() {
                 const state = await this.db.getState();
-                if (state) {
+                if (!state) return;
+
+                this.isRestoring = true;
+                try {
+                    if (state.sessionType === 'focus' || state.sessionType === 'rest') {
+                        this.applySessionTypeUI(state.sessionType);
+                        try {
+                            localStorage.setItem(SESSION_TYPE_STORAGE_KEY, state.sessionType);
+                        } catch (e) {}
+                    }
+
+                    if (typeof state.targetDurationMs === 'number' && state.targetDurationMs >= 0) {
+                        const mins = Math.round(state.targetDurationMs / 60000);
+                        if (this.sessionType === 'rest') {
+                            this.restTargetMinutes = mins;
+                        } else {
+                            this.focusTargetMinutes = mins;
+                        }
+                    }
+
+                    this.completedAnnounced = Boolean(state.completedAnnounced);
+                    this.lastPhaseKey = state.lastPhase || 'idle';
+                    this.renderTargetPresets();
+
                     this.timer.loadState(state);
+                    const elapsed = this.timer.getElapsedTime();
+
+                    // If target already passed while closed, mark complete without startling chime
+                    const targetMs = this.getTargetDurationMs();
+                    if (targetMs > 0 && elapsed >= targetMs) {
+                        this.completedAnnounced = true;
+                    }
+                    const phase = this.computePhase(elapsed);
+                    this.lastPhaseKey = phase.key;
+
+                    this.syncAmbientState(elapsed);
                     this.updateControls(this.timer.isRunning);
+                    this.updateTimerUI(elapsed);
+                } finally {
+                    this.isRestoring = false;
                 }
+            }
+
+            handleTick(elapsedMs) {
+                this.lastHeartbeatAt = Date.now();
+                this.syncAmbientState(elapsedMs);
+                this.updateTimerUI(elapsedMs);
+            }
+
+            computePhase(elapsedMs) {
+                const targetMs = this.getTargetDurationMs();
+                const isRest = this.sessionType === 'rest';
+                const targetMins = this.getTargetMinutes();
+
+                if (elapsedMs === 0 && !this.timer.isRunning) {
+                    const horizon = targetMins > 0
+                        ? `${targetMins}m ${isRest ? 'rest' : 'focus'} horizon`
+                        : `Open-ended ${isRest ? 'rest' : 'focus'} session`;
+                    return {
+                        key: 'idle',
+                        badge: 'Ready',
+                        headline: isRest ? 'Ready to unwind' : 'Ready when you are',
+                        hint: horizon,
+                        announcement: null
+                    };
+                }
+
+                if (targetMs > 0) {
+                    const ratio = elapsedMs / targetMs;
+                    if (ratio >= 1) {
+                        return {
+                            key: 'complete',
+                            badge: 'Complete',
+                            headline: isRest ? 'Rest Complete' : 'Session Complete',
+                            hint: isRest ? 'Refreshed and ready to focus' : 'Target reached — gently winding down',
+                            announcement: isRest ? 'Rest target reached. Rest complete.' : 'Focus target reached. Session complete.'
+                        };
+                    }
+                    if (isRest) {
+                        if (ratio < 0.2) {
+                            return {
+                                key: 'unwinding',
+                                badge: 'Unwinding',
+                                headline: 'Unwinding',
+                                hint: 'Step back and let your eyes rest',
+                                announcement: null
+                            };
+                        }
+                        if (ratio < 0.75) {
+                            return {
+                                key: 'deep-rest',
+                                badge: 'Resting',
+                                headline: 'Deep Rest',
+                                hint: 'Midway through your break',
+                                announcement: 'Entered Deep Rest.'
+                            };
+                        }
+                        return {
+                            key: 'returning',
+                            badge: 'Returning',
+                            headline: 'Returning',
+                            hint: 'Gently easing back toward focus',
+                            announcement: 'Break almost complete — gently returning.'
+                        };
+                    } else {
+                        if (ratio < 0.15) {
+                            return {
+                                key: 'settling-in',
+                                badge: 'In Flow',
+                                headline: 'Settling In',
+                                hint: `${targetMins}m focus horizon`,
+                                announcement: null
+                            };
+                        }
+                        if (ratio < 0.75) {
+                            return {
+                                key: 'deep-flow',
+                                badge: 'In Flow',
+                                headline: 'Deep Flow',
+                                hint: 'Midway through session',
+                                announcement: 'Entered Deep Flow.'
+                            };
+                        }
+                        return {
+                            key: 'closing-stretch',
+                            badge: 'Closing',
+                            headline: 'Closing Stretch',
+                            hint: 'Nearing your focus horizon',
+                            announcement: 'Closing stretch — almost complete.'
+                        };
+                    }
+                }
+
+                // Open-ended sessions (targetMs === 0)
+                const elapsedMins = elapsedMs / 60000;
+                if (isRest) {
+                    if (elapsedMins < 5) {
+                        return { key: 'open-rest-1', badge: 'Resting', headline: 'Unwinding', hint: 'Open rest session', announcement: null };
+                    }
+                    if (elapsedMins < 15) {
+                        return { key: 'open-rest-2', badge: 'Resting', headline: 'Deep Rest', hint: '5 minutes into rest', announcement: '5 minutes of rest — Deep Rest.' };
+                    }
+                    if (elapsedMins < 30) {
+                        return { key: 'open-rest-3', badge: 'Resting', headline: 'Extended Rest', hint: '15 minutes into rest', announcement: '15 minutes of rest — Extended Rest.' };
+                    }
+                    return { key: 'open-rest-4', badge: 'Resting', headline: 'Unrushed Pause', hint: '30+ minutes of rest', announcement: '30 minutes of rest — Unrushed Pause.' };
+                } else {
+                    if (elapsedMins < 15) {
+                        return { key: 'open-focus-1', badge: 'In Flow', headline: 'In Flow', hint: 'Open focus session', announcement: null };
+                    }
+                    if (elapsedMins < 30) {
+                        return { key: 'open-focus-2', badge: 'In Flow', headline: 'Steady Rhythm', hint: '15 minutes in flow', announcement: '15 minutes elapsed — Steady Rhythm.' };
+                    }
+                    if (elapsedMins < 45) {
+                        return { key: 'open-focus-3', badge: 'In Flow', headline: 'Deep Focus', hint: '30 minutes in flow', announcement: '30 minutes elapsed — Deep Focus.' };
+                    }
+                    return { key: 'open-focus-4', badge: 'In Flow', headline: 'Extended Flow', hint: '45+ minutes in flow', announcement: '45 minutes elapsed — Extended Flow.' };
+                }
+            }
+
+            syncAmbientState(elapsedMs) {
+                if (this.stallReason) {
+                    this.setAmbientState('stalled');
+                    return;
+                }
+
+                const targetMs = this.getTargetDurationMs();
+                const reachedTarget = targetMs > 0 && elapsedMs >= targetMs;
+
+                if (reachedTarget) {
+                    this.setAmbientState('complete');
+                    if (!this.completedAnnounced && !this.isRestoring) {
+                        this.completedAnnounced = true;
+                        const phase = this.computePhase(elapsedMs);
+                        this.lastPhaseKey = phase.key;
+                        if (phase.announcement) {
+                            this.announcePolite(phase.announcement);
+                        }
+                        if (this.chimeEnabled) {
+                            this.playGentleChime();
+                        }
+                        this.saveCurrentState();
+                    }
+                    return;
+                }
+
+                if (this.timer.isRunning) {
+                    this.setAmbientState('active');
+                    const phase = this.computePhase(elapsedMs);
+                    if (phase.key !== this.lastPhaseKey) {
+                        this.lastPhaseKey = phase.key;
+                        if (!this.isRestoring && phase.announcement) {
+                            this.announcePolite(phase.announcement);
+                        }
+                    }
+                } else if (elapsedMs > 0) {
+                    this.setAmbientState('paused');
+                } else {
+                    this.setAmbientState('idle');
+                }
+            }
+
+            setAmbientState(nextState) {
+                if (this.ambientState !== nextState) {
+                    this.ambientState = nextState;
+                }
+                this.timerCardEl.dataset.ambientState = nextState;
+                this.completeBarEl.hidden = nextState !== 'complete';
+                if (nextState === 'complete') {
+                    this.updateCompletionActionLabel();
+                }
+            }
+
+            updateCompletionActionLabel() {
+                if (this.sessionType === 'rest') {
+                    const mins = this.focusTargetMinutes;
+                    const suffix = mins > 0 ? `${mins}m Focus` : 'Focus';
+                    this.completeActionLabelEl.textContent = this.saved
+                        ? `Start ${suffix}`
+                        : `Save & Start ${suffix}`;
+                } else {
+                    const mins = this.restTargetMinutes;
+                    const suffix = mins > 0 ? `${mins}m Rest` : 'Rest';
+                    this.completeActionLabelEl.textContent = this.saved
+                        ? `Start ${suffix}`
+                        : `Save & Start ${suffix}`;
+                }
+            }
+
+            enterStalledState(reason, message) {
+                this.stallReason = reason;
+                this.setAmbientState('stalled');
+                this.stallMessageEl.textContent = message;
+                this.stallRecoverBtn.textContent = reason === 'storage' ? 'Retry Save' : 'Resume Flow';
+                this.stallBannerEl.hidden = false;
+                this.updateTimerUI(this.timer.getElapsedTime());
+            }
+
+            hideStallBanner() {
+                this.stallBannerEl.hidden = true;
+            }
+
+            async recoverFromStall() {
+                const reason = this.stallReason;
+                this.stallReason = null;
+                this.hideStallBanner();
+                this.lastHeartbeatAt = Date.now();
+
+                if (reason === 'storage') {
+                    await this.saveCurrentState();
+                }
+
+                if (this.timer.isRunning) {
+                    this.timer.resync();
+                }
+
+                const elapsed = this.timer.getElapsedTime();
+                this.syncAmbientState(elapsed);
+                this.updateTimerUI(elapsed);
+                this.announcePolite('Timer recovered and synchronized.');
+            }
+
+            playGentleChime() {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    if (!this.audioCtx) {
+                        this.audioCtx = new AudioCtx();
+                    }
+                    if (this.audioCtx.state === 'suspended') {
+                        this.audioCtx.resume();
+                    }
+
+                    const now = this.audioCtx.currentTime;
+                    const frequencies = this.sessionType === 'rest' ? [392.0, 493.88] : [440.0, 554.37];
+
+                    frequencies.forEach((freq, idx) => {
+                        const osc = this.audioCtx.createOscillator();
+                        const gain = this.audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+
+                        gain.gain.setValueAtTime(0.0001, now + idx * 0.14);
+                        gain.gain.exponentialRampToValueAtTime(0.055, now + idx * 0.14 + 0.06);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 1.85);
+
+                        osc.connect(gain);
+                        gain.connect(this.audioCtx.destination);
+                        osc.start(now + idx * 0.14);
+                        osc.stop(now + idx * 0.14 + 1.9);
+                    });
+                } catch (e) {
+                    // Gracefully ignore audio context restrictions
+                }
+            }
+
+            announcePolite(message) {
+                if (!message || !this.announcerEl) return;
+                if (this.announceTimeoutId) {
+                    clearTimeout(this.announceTimeoutId);
+                }
+                this.announcerEl.textContent = '';
+                this.announceTimeoutId = setTimeout(() => {
+                    this.announcerEl.textContent = message;
+                    this.announceTimeoutId = null;
+                }, 40);
+            }
+
+            updateTimerUI(elapsedMs) {
+                // Keep Save button disabled at zero elapsed
+                if (elapsedMs === 0 && !this.timer.isRunning) {
+                    this.saveBtn.disabled = true;
+                    this.saveBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+
+                const targetMs = this.getTargetDurationMs();
+                const phase = this.computePhase(elapsedMs);
+
+                // Compute normalized ambient progress (0..1)
+                let progress = 0;
+                if (targetMs > 0) {
+                    progress = Math.min(1, Math.max(0, elapsedMs / targetMs));
+                } else {
+                    // Open-ended sessions drift gently across 60m (focus) or 30m (rest) milestones
+                    const openHorizonMs = (this.sessionType === 'rest' ? 30 : 60) * 60 * 1000;
+                    progress = Math.min(1, Math.max(0, elapsedMs / openHorizonMs));
+                }
+
+                this.timerCardEl.style.setProperty('--ambient-progress', progress.toFixed(4));
+
+                // Edge-hugging <progress> horizon hairline (hidden in Open-ended mode)
+                if (targetMs > 0) {
+                    const pct = Math.round(progress * 100);
+                    this.progressEl.hidden = false;
+                    this.progressEl.value = pct;
+                    this.progressEl.setAttribute('aria-valuetext', `${phase.headline} — ${pct} percent`);
+                } else {
+                    this.progressEl.hidden = true;
+                    this.progressEl.value = 0;
+                }
+
+                // Ambient stage semantic readout (low frequency, zero second-by-second churn)
+                const badgeText = this.ambientState === 'stalled'
+                    ? 'Attention Needed'
+                    : (this.ambientState === 'paused' ? 'Paused' : phase.badge);
+                if (this.ambientStateLabelEl.textContent !== badgeText) {
+                    this.ambientStateLabelEl.textContent = badgeText;
+                }
+                if (this.ambientPhaseLabelEl.textContent !== phase.headline) {
+                    this.ambientPhaseLabelEl.textContent = phase.headline;
+                }
+                const hintText = this.ambientState === 'paused'
+                    ? `Paused · ${phase.hint}`
+                    : phase.hint;
+                if (this.ambientPhaseHintEl.textContent !== hintText) {
+                    this.ambientPhaseHintEl.textContent = hintText;
+                }
+
+                // Update on-demand disclosure ONLY when open (thermal calm)
+                if (this.viewMode === 'ambient' && this.precisionDisclosureEl.open) {
+                    this.updateAmbientDisclosure(elapsedMs);
+                }
+
+                // Update Precision HUD ONLY when Precision mode is active
+                if (this.viewMode === 'precision') {
+                    this.displayEl.innerHTML = this.formatTimeHTML(elapsedMs);
+                    const targetMins = this.getTargetMinutes();
+                    const prefix = targetMins > 0
+                        ? `${targetMins}m ${this.sessionType === 'rest' ? 'rest' : 'focus'} target`
+                        : `Open ${this.sessionType === 'rest' ? 'rest' : 'focus'} session`;
+                    const caption = `${prefix} · ${phase.headline}`;
+                    if (this.precisionCaptionEl.textContent !== caption) {
+                        this.precisionCaptionEl.textContent = caption;
+                    }
+                }
+            }
+
+            updateAmbientDisclosure(elapsedMs) {
+                this.ambientDisplayEl.textContent = this.formatTime(elapsedMs, false);
+
+                const targetMs = this.getTargetDurationMs();
+                const targetMins = this.getTargetMinutes();
+
+                if (targetMs > 0) {
+                    const pct = Math.min(100, Math.round((elapsedMs / targetMs) * 100));
+                    if (elapsedMs < targetMs) {
+                        const remMs = targetMs - elapsedMs;
+                        this.ambientRemainingEl.textContent = `${this.formatShortDuration(remMs)} remaining · ${pct}% of ${targetMins}m`;
+                    } else {
+                        const overMs = elapsedMs - targetMs;
+                        this.ambientRemainingEl.textContent = `+${this.formatShortDuration(overMs)} overtime · 100% of ${targetMins}m`;
+                    }
+                } else {
+                    this.ambientRemainingEl.textContent = `Open-ended ${this.sessionType === 'rest' ? 'rest' : 'focus'} session`;
+                }
+
+                let heartbeatText = 'Idle · Ready';
+                if (this.ambientState === 'stalled') {
+                    heartbeatText = this.stallReason === 'storage' ? 'Storage sync interrupted' : 'Heartbeat interrupted';
+                } else if (this.ambientState === 'paused') {
+                    heartbeatText = 'Paused · State saved';
+                } else if (this.ambientState === 'complete') {
+                    heartbeatText = this.timer.isRunning ? 'Target reached · Counting quietly' : 'Complete · State saved';
+                } else if (this.ambientState === 'active') {
+                    heartbeatText = this.backgroundSyncNote ? 'Synced after pause in background' : 'Synced · Active';
+                }
+                this.ambientHeartbeatEl.textContent = heartbeatText;
             }
 
             // Single source of truth for the empty-history placeholder.
@@ -999,7 +2607,6 @@
                     </div>`;
             }
 
-            // Escape user-facing strings before interpolating into innerHTML.
             escapeHtml(str) {
                 const div = document.createElement('div');
                 div.textContent = str ?? '';
@@ -1017,6 +2624,22 @@
                 return `<span class="mood-badge inline-flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[10px] font-semibold tracking-wide">${icon}<span>${this.escapeHtml(label)}</span></span>`;
             }
 
+            renderSessionMetaBadges(session) {
+                const badges = [];
+                if (session.sessionType === 'rest') {
+                    badges.push('<span class="meta-badge-rest inline-flex items-center px-1.5 py-0.5 rounded-sm text-[10px] font-semibold tracking-wide">Rest</span>');
+                }
+                if (typeof session.targetDurationMs === 'number' && session.targetDurationMs > 0) {
+                    const mins = Math.round(session.targetDurationMs / 60000);
+                    badges.push(`<span class="meta-badge inline-flex items-center px-1.5 py-0.5 rounded-sm text-[10px] font-medium tabular-nums">${mins}m goal</span>`);
+                }
+                if (session.mode === 'ambient' || session.mode === 'precision') {
+                    const modeLabel = session.mode === 'ambient' ? 'Ambient' : 'Precision';
+                    badges.push(`<span class="meta-badge inline-flex items-center px-1.5 py-0.5 rounded-sm text-[10px] font-medium">${modeLabel}</span>`);
+                }
+                return badges.join('');
+            }
+
             async renderHistory() {
                 const sessions = await this.db.getSessions();
                 this.sessionCountEl.textContent = sessions.length;
@@ -1030,16 +2653,19 @@
                     const date = new Date(session.timestamp);
                     const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                     const dateStr = date.toLocaleDateString([], { month: 'short', day: 'numeric' });
-                    const durationStr = this.formatTime(session.duration, false); // No millis in history
-                    const label = this.escapeHtml(session.label);
+                    const durationStr = this.formatTime(session.duration, false);
+                    const label = this.escapeHtml(session.label || (session.sessionType === 'rest' ? 'Rest Session' : 'Work Session'));
                     const moodBadge = this.renderMoodBadge(session.theme);
+                    const metaBadges = this.renderSessionMetaBadges(session);
+                    const rowType = session.sessionType === 'rest' ? 'rest' : 'focus';
 
                     return `
-                        <div class="session-row p-3 rounded-lg flex justify-between items-center gap-3">
+                        <div class="session-row p-3 rounded-lg flex justify-between items-center gap-3" data-row-session="${rowType}">
                             <div class="flex flex-col min-w-0">
-                                <div class="flex items-center gap-2 flex-wrap">
+                                <div class="flex items-center gap-1.5 flex-wrap">
                                     <span class="text-xs text-muted font-medium">${dateStr} • ${timeStr}</span>
                                     ${moodBadge}
+                                    ${metaBadges}
                                 </div>
                                 <span class="font-medium text-ink truncate">${label}</span>
                             </div>
@@ -1052,7 +2678,6 @@
             updateControls(isRunning) {
                 this.timerCardEl.dataset.running = String(isRunning);
 
-                // Toggle Button State
                 if (isRunning) {
                     this.toggleBtn.dataset.state = 'running';
                     this.toggleBtn.innerHTML = '<span class="running-dot" aria-hidden="true"></span><span>PAUSE</span>';
@@ -1063,7 +2688,6 @@
                     this.toggleBtn.dataset.state = 'idle';
                     this.toggleBtn.textContent = 'START';
 
-                    // Enable save if there is time and it hasn't already been saved
                     if (this.timer.getElapsedTime() > 0 && !this.saved) {
                         this.saveBtn.disabled = false;
                         this.saveBtn.classList.remove('opacity-50', 'cursor-not-allowed');
@@ -1074,14 +2698,17 @@
                 }
             }
 
-            updateTimerUI(elapsedMs) {
-                // Update save button availability on reset
-                if (elapsedMs === 0 && !this.timer.isRunning) {
-                    this.saveBtn.disabled = true;
-                    this.saveBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            formatShortDuration(ms) {
+                const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+                const hours = Math.floor(totalSeconds / 3600);
+                const minutes = Math.floor((totalSeconds % 3600) / 60);
+                const seconds = totalSeconds % 60;
+                const m = minutes.toString().padStart(2, '0');
+                const s = seconds.toString().padStart(2, '0');
+                if (hours > 0) {
+                    return `${hours.toString().padStart(2, '0')}:${m}:${s}`;
                 }
-
-                this.displayEl.innerHTML = this.formatTimeHTML(elapsedMs);
+                return `${m}:${s}`;
             }
 
             formatTime(ms, includeMillis = true) {
@@ -1112,31 +2739,65 @@
                 const millis = Math.floor((ms % 1000) / 10);
                 const msStr = millis.toString().padStart(2, '0');
 
-                return `${h}:${m}:${s}<span class="text-xl sm:text-2xl md:text-3xl text-accent">.${msStr}</span>`;
+                return `${h}:${m}:${s}<span class="text-xl sm:text-2xl text-accent">.${msStr}</span>`;
             }
 
-            showToast() {
+            showToast(message = 'Session saved successfully', { announce = true } = {}) {
                 if (this.toastTimeoutId) {
                     clearTimeout(this.toastTimeoutId);
                 }
-                // Re-trigger screen reader live-region announcement cleanly
-                this.toastMessageEl.textContent = '';
-                requestAnimationFrame(() => {
-                    this.toastMessageEl.textContent = 'Session Saved successfully';
-                });
+                this.toastMessageEl.textContent = message;
+                if (announce) {
+                    this.announcePolite(message);
+                }
 
-                this.toastEl.classList.remove('translate-y-10', 'opacity-0');
+                this.toastEl.classList.remove('toast-hidden');
                 this.toastTimeoutId = setTimeout(() => {
-                    this.toastEl.classList.add('translate-y-10', 'opacity-0');
+                    this.toastEl.classList.add('toast-hidden');
                     this.clearSavedHighlight();
                     this.toastTimeoutId = null;
                 }, 3000);
+            }
+
+            // Internal QA verification hook (no production UI chrome)
+            exposeDebugHooks() {
+                window.__vitreousDebug = {
+                    simulateStall: (reason = 'heartbeat') => {
+                        const msg = reason === 'storage'
+                            ? 'Could not save state to local storage.'
+                            : 'Timer heartbeat interrupted — elapsed time reconciled.';
+                        this.enterStalledState(reason, msg);
+                    },
+                    triggerVisibilitySync: (gapMs = 45000) => {
+                        this.handleForegroundReturn(gapMs);
+                    },
+                    setElapsedForTest: (ms) => {
+                        if (this.timer.isRunning) {
+                            this.timer.elapsedBeforeStart = Math.max(0, ms);
+                            this.timer.startTime = Date.now();
+                        } else {
+                            this.timer.elapsedBeforeStart = Math.max(0, ms);
+                        }
+                        this.handleTick(this.timer.getElapsedTime());
+                    },
+                    getState: () => ({
+                        theme: this.currentTheme,
+                        viewMode: this.viewMode,
+                        sessionType: this.sessionType,
+                        ambientState: this.ambientState,
+                        cadence: this.timer.cadence,
+                        isRunning: this.timer.isRunning,
+                        elapsedMs: this.timer.getElapsedTime(),
+                        targetDurationMs: this.getTargetDurationMs(),
+                        progressProp: this.timerCardEl.style.getPropertyValue('--ambient-progress')
+                    })
+                };
             }
         }
 
         // Initialize App
         document.addEventListener('DOMContentLoaded', () => {
-            const app = new App();
+            new App();
         });
 
         // Register service worker for PWA offline support
